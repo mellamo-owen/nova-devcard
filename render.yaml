@@ -14,14 +14,14 @@ services:
         sync: false
       - key: GITHUB_TOKEN
         sync: false
-      - key: BASE_URL
-        value: https://nova-devcard.onrender.com
-      - key: SECRET_KEY
-        generateValue: true
       - key: TOKEN_ENCRYPTION_KEY
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
+      - key: BASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
       - key: BANK_NAME
         value: PostBank
       - key: BANK_ACCOUNT_NAME
