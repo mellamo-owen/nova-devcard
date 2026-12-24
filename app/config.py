@@ -18,5 +18,6 @@ class Settings:
 
     PRO_PRICE_KES = int(os.getenv("PRO_PRICE_KES", "700"))
     DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./nova.db")
+    UPLOAD_DIR = os.getenv("UPLOAD_DIR", "uploads")
 
 settings = Settings()

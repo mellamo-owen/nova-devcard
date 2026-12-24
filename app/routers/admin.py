@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import User, Payment
 from app.auth import require_admin
+from app.config import settings
 
 router = APIRouter()
 
@@ -36,7 +37,7 @@ def admin_screenshot(pid: int, _: bool = Depends(require_admin), db: Session = D
     p = db.get(Payment, pid)
     if not p:
         raise HTTPException(404)
-    path = os.path.join("uploads", p.screenshot_path)
+    path = os.path.join(settings.UPLOAD_DIR, p.screenshot_path)
     if not os.path.exists(path):
         raise HTTPException(404, "File missing")
     return FileResponse(path)

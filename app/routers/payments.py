@@ -33,13 +33,12 @@ async def submit_payment(
     if len(ref) < 4:
         raise HTTPException(400, "Enter a valid bank transaction reference")
 
-    os.makedirs("uploads", exist_ok=True)
+    os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
     ext = os.path.splitext(screenshot.filename or "")[1] or ".png"
     fname = f"{uuid.uuid4().hex}{ext}"
-    with open(os.path.join("uploads", fname), "wb") as f:
+    with open(os.path.join(settings.UPLOAD_DIR, fname), "wb") as f:
         shutil.copyfileobj(screenshot.file, f)
 
-    # Reuse existing DB column mpesa_code to store bank reference
     payment = Payment(
         user_id=user.id,
         amount_kes=settings.PRO_PRICE_KES,
