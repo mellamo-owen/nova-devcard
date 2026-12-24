@@ -1,12 +1,12 @@
 import os
 import uuid
-import shutil
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import User, Payment
 from app.auth import require_user
 from app.config import settings
+from supabase import create_client
 
 router = APIRouter()
 
@@ -33,17 +33,29 @@ async def submit_payment(
     if len(ref) < 4:
         raise HTTPException(400, "Enter a valid bank transaction reference")
 
-    os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
+    if not settings.SUPABASE_URL or not settings.SUPABASE_SERVICE_ROLE_KEY:
+        raise HTTPException(500, "Storage not configured")
+
+    content = await screenshot.read()
     ext = os.path.splitext(screenshot.filename or "")[1] or ".png"
     fname = f"{uuid.uuid4().hex}{ext}"
-    with open(os.path.join(settings.UPLOAD_DIR, fname), "wb") as f:
-        shutil.copyfileobj(screenshot.file, f)
+
+    supabase = create_client(settings.SUPABASE_URL, settings.SUPABASE_SERVICE_ROLE_KEY)
+    try:
+        supabase.storage.from_(settings.SUPABASE_BUCKET).upload(
+            path=fname,
+            file=content,
+            file_options={"content-type": screenshot.content_type},
+        )
+        public_url = supabase.storage.from_(settings.SUPABASE_BUCKET).get_public_url(fname)
+    except Exception as e:
+        raise HTTPException(500, f"Upload failed: {e}")
 
     payment = Payment(
         user_id=user.id,
         amount_kes=settings.PRO_PRICE_KES,
         mpesa_code=ref,
-        screenshot_path=fname,
+        screenshot_path=public_url,
         status="pending",
     )
     db.add(payment)
