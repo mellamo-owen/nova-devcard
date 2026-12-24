@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+sqlalchemy
+requests
+python-dotenv
+python-multipart
+itsdangerous
+pillow
+cryptography

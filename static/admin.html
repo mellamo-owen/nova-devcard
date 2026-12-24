@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Admin — Nova Dev Card</title>
+<link rel="stylesheet" href="/static/style.css?v=6"/>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/"><span class="logo-mark">N</span>Nova Dev Card</a>
+</header>
+
+<div class="container">
+  <div id="loginBox" class="card admin-login-wrap">
+    <h3>Admin Login</h3>
+    <label>Password</label>
+    <input id="pw" type="password" placeholder="Admin password" onkeydown="if(event.key==='Enter')login()"/>
+    <br/><br/>
+    <button onclick="login()">Login</button>
+    <div id="loginMsg" class="muted" style="margin-top:10px"></div>
+  </div>
+
+  <div id="adminPanel" style="display:none">
+    <div id="summary" class="features" style="margin-bottom:18px"></div>
+
+    <h2>Pending Payments</h2>
+    <div id="pending"></div>
+
+    <h2 style="margin-top:28px">All Payments</h2>
+    <div id="all"></div>
+
+    <h2 style="margin-top:28px">Manually Toggle Pro</h2>
+    <div class="card">
+      <label>GitHub username</label>
+      <input id="toggleUser" placeholder="GitHub username" style="max-width:300px"/>
+      <br/><br/>
+      <button onclick="togglePro()">Toggle Pro</button>
+      <span id="toggleMsg" class="muted" style="margin-left:10px"></span>
+    </div>
+  </div>
+</div>
+
+
+<footer class="site-footer">
+  <a href="https://novanest-group.vercel.app" target="_blank" rel="noopener">More SaaS products from Nova Labs</a> — Services to Tech to Projects
+</footer>
+
+<script>
+async function login() {
+  const password = document.getElementById("pw").value;
+  const r = await fetch("/auth/admin/login", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({password})
+  });
+  if (r.ok) {
+    showPanel();
+  } else if (r.status === 429) {
+    document.getElementById("loginMsg").textContent = "Too many attempts. Try again in 5 minutes.";
+  } else {
+    document.getElementById("loginMsg").textContent = "Wrong password";
+  }
+}
+function showPanel() {
+  document.getElementById("loginBox").style.display = "none";
+  document.getElementById("adminPanel").style.display = "block";
+  loadPayments();
+}
+async function loadPayments() {
+  const r = await fetch("/api/admin/payments");
+  if (r.status === 403) return;
+  const all = await r.json();
+  const pending = all.filter(p => p.status === "pending");
+  const approved = all.filter(p => p.status === "approved");
+  document.getElementById("summary").innerHTML = `
+    <div class="feature"><h3>${pending.length}</h3><p>Pending</p></div>
+    <div class="feature"><h3>${approved.length}</h3><p>Approved</p></div>
+    <div class="feature"><h3>${all.length}</h3><p>Total submissions</p></div>
+  `;
+  document.getElementById("pending").innerHTML = pending.length
+    ? renderTable(pending) : "<p class='muted'>No pending payments.</p>";
+  document.getElementById("all").innerHTML = renderTable(all);
+  attachHandlers();
+}
+function renderTable(list) {
+  if (!list.length) return "<p class='muted'>No payments.</p>";
+  let html = "<table><tr><th>ID</th><th>User</th><th>Bank Ref</th><th>Amount</th><th>Date</th><th>Slip</th><th>Status</th><th>Action</th></tr>";
+  for (const p of list) {
+    html += `<tr>
+      <td>${p.id}</td>
+      <td>@${p.user}</td>
+      <td>${p.mpesa_code}</td>
+      <td>KES ${p.amount_kes}</td>
+      <td>${new Date(p.created_at).toLocaleString()}</td>
+      <td><a href="${p.screenshot_url}" target="_blank">View</a></td>
+      <td><span class="badge badge-${p.status}">${p.status}</span></td>
+      <td>${p.status === "pending" ? `
+        <button class="btn" data-approve="${p.id}">Approve</button>
+        <button class="btn btn-danger" data-reject="${p.id}">Reject</button>
+      ` : "-"}</td>
+    </tr>`;
+  }
+  html += "</table>";
+  return html;
+}
+function attachHandlers() {
+  document.querySelectorAll("[data-approve]").forEach(b => {
+    b.onclick = async () => {
+      await fetch(`/api/admin/payments/${b.dataset.approve}/approve`, {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"
+      });
+      loadPayments();
+    };
+  });
+  document.querySelectorAll("[data-reject]").forEach(b => {
+    b.onclick = async () => {
+      await fetch(`/api/admin/payments/${b.dataset.reject}/reject`, {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"
+      });
+      loadPayments();
+    };
+  });
+}
+async function togglePro() {
+  const username = document.getElementById("toggleUser").value.trim();
+  const r = await fetch(`/api/admin/user/${username}/toggle-pro`, {
+    method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"
+  });
+  const msg = document.getElementById("toggleMsg");
+  if (r.ok) {
+    const j = await r.json();
+    msg.textContent = `@${username} is_pro = ${j.is_pro}`;
+  } else {
+    msg.textContent = "User not found";
+  }
+}
+(async () => {
+  const r = await fetch("/api/admin/payments");
+  if (r.ok) showPanel();
+})();
+</script>
+</body>
+</html>

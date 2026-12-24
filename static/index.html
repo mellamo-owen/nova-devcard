@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Nova Dev Card — Dynamic GitHub Profile Cards</title>
+<meta name="description" content="Neofetch-style dynamic GitHub profile card with ASCII avatar, live stats and automatic daily updates."/>
+<link rel="stylesheet" href="/static/style.css?v=6"/>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/"><span class="logo-mark">N</span>Nova Dev Card</a>
+  <nav class="site-nav">
+    <a href="#features">Features</a>
+    <a href="#demo">Demo</a>
+    <a href="#pricing">Pricing</a>
+    <a href="https://novanest-group.vercel.app" target="_blank" rel="noopener">More products</a>
+    <a class="btn btn-secondary" href="/auth/github/login">Sign in with GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <span class="pill">Dynamic SVG profile cards</span>
+    <h1>Your GitHub profile,<br/><span class="grad">actually good looking.</span></h1>
+    <p class="lead">Neofetch-style card with your avatar as ASCII art, live stats and automatic daily updates — powered by GitHub Actions.</p>
+    <div class="hero-actions">
+      <a href="#demo" class="btn btn-primary">Try the demo</a>
+      <a href="/auth/github/login" class="btn btn-secondary">Sign in with GitHub</a>
+    </div>
+  </section>
+
+  <section id="demo" class="section">
+    <div class="section-head">
+      <h2>Live preview</h2>
+      <p>Type any GitHub username, pick a theme, then copy the Markdown into your README.</p>
+    </div>
+    <div class="studio">
+      <div class="controls">
+        <div>
+          <label>GitHub Username</label>
+          <input id="username" value="mellamo-owen" oninput="scheduleUpdate()"/>
+        </div>
+        <div>
+          <label>Theme</label>
+          <select id="theme" onchange="update()">
+            <option value="dark">Dark (Free)</option>
+            <option value="light">Light (Free)</option>
+            <option value="tokyo">Tokyo Night (Pro)</option>
+            <option value="matrix">Matrix (Pro)</option>
+          </select>
+        </div>
+        <div>
+          <label>Crop Mode</label>
+          <select id="crop" onchange="update()">
+            <option value="face">Face Zoom</option>
+            <option value="center">Center</option>
+            <option value="full">Full Image</option>
+          </select>
+        </div>
+        <div>
+          <label>Tagline (Pro)</label>
+          <input id="tagline" placeholder="Aspiring DevOps Engineer" oninput="scheduleUpdate()"/>
+        </div>
+      </div>
+      <div class="preview-wrap"><img id="cardImg" alt="Card Preview"/></div>
+      <div class="snippet">
+        <input id="markdown" readonly/>
+        <button onclick="copyMarkdown(this)">Copy Markdown</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section">
+    <div class="section-head">
+      <h2>Everything runs on its own</h2>
+      <p>No servers to babysit. Your card lives in your repo and refreshes itself.</p>
+    </div>
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">~</div>
+        <h3>ASCII avatar</h3>
+        <p>Your GitHub profile picture is converted into monospace art — just like a terminal neofetch.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">#</div>
+        <h3>Live stats</h3>
+        <p>Repos, stars, followers and top languages are pulled straight from the GitHub API.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">↻</div>
+        <h3>Auto-updates daily</h3>
+        <p>One click installs a GitHub Actions workflow in your repo that refreshes the SVG every night.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">◐</div>
+        <h3>Themes</h3>
+        <p>Free Dark and Light themes, plus Tokyo Night and Matrix for Pro members.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section">
+    <div class="section-head">
+      <h2>Pricing</h2>
+      <p>Free forever. Upgrade once for a year of Pro.</p>
+    </div>
+    <div class="pricing">
+      <div class="price-card">
+        <h3>Free</h3>
+        <div class="price-tag">KES 0</div>
+        <div class="price-sub">forever</div>
+        <ul>
+          <li>Neofetch ASCII card</li>
+          <li>Dark and Light themes</li>
+          <li>Small watermark</li>
+        </ul>
+        <a class="btn btn-secondary" href="#demo">Use free</a>
+      </div>
+      <div class="price-card pro">
+        <h3>Pro</h3>
+        <div class="price-tag">KES 700</div>
+        <div class="price-sub">per year · PostBank deposit</div>
+        <ul>
+          <li>No watermark</li>
+          <li>Tokyo Night and Matrix themes</li>
+          <li>Custom tagline and face crop</li>
+          <li>Auto-update workflow installed to your repo</li>
+        </ul>
+        <a class="btn btn-primary" href="/dashboard.html">Get Pro</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="more">
+    <div class="card" style="text-align:center;border-color:rgba(16,185,129,.35);background:linear-gradient(180deg,rgba(16,185,129,.08),var(--surface) 60%)">
+      <h2 style="margin-top:0">More SaaS products from Nova Labs</h2>
+      <p class="muted" style="max-width:560px;margin:0 auto 18px">
+        Nova Dev Card is part of the Nova Labs suite. Visit Novanest Digital Company, go to
+        <b>Services</b> to <b>Tech</b> to <b>Projects</b> to explore and try the other tools we are building.
+      </p>
+      <a class="btn btn-primary" href="https://novanest-group.vercel.app" target="_blank" rel="noopener">Explore Nova Labs products</a>
+      <p class="muted" style="margin:14px 0 0">Path: Services to Tech to Projects</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  Nova Dev Card — built for developers who care how their profile looks.<br/>
+  <a href="https://novanest-group.vercel.app" target="_blank" rel="noopener">More SaaS products from Nova Labs</a> — Services to Tech to Projects
+</footer>
+
+<script>
+let _timer;
+function scheduleUpdate() {
+  clearTimeout(_timer);
+  _timer = setTimeout(update, 400);
+}
+function update() {
+  const user = document.getElementById("username").value.trim() || "mellamo-owen";
+  const theme = document.getElementById("theme").value;
+  const crop = document.getElementById("crop").value;
+  const tagline = document.getElementById("tagline").value;
+  const q = new URLSearchParams({theme, crop, tagline});
+  const url = `/api/card/${encodeURIComponent(user)}?${q}`;
+  document.getElementById("cardImg").src = url + `&t=${Date.now()}`;
+  document.getElementById("markdown").value = `![My GitHub Card](${window.location.origin}${url})`;
+}
+function copyMarkdown(btn) {
+  navigator.clipboard.writeText(document.getElementById("markdown").value);
+  btn.textContent = "Copied!";
+  setTimeout(() => btn.textContent = "Copy Markdown", 1500);
+}
+update();
+</script>
+</body>
+</html>

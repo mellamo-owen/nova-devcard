@@ -1,0 +1,22 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+class Settings:
+    GITHUB_CLIENT_ID = os.getenv("GITHUB_CLIENT_ID", "")
+    GITHUB_CLIENT_SECRET = os.getenv("GITHUB_CLIENT_SECRET", "")
+    GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
+    BASE_URL = os.getenv("BASE_URL", "http://localhost:8000")
+    SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-change-me")
+    TOKEN_ENCRYPTION_KEY = os.getenv("TOKEN_ENCRYPTION_KEY", "")
+    ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")
+
+    BANK_NAME = os.getenv("BANK_NAME", "PostBank")
+    BANK_ACCOUNT_NAME = os.getenv("BANK_ACCOUNT_NAME", "Mickowen Khaseke")
+    BANK_ACCOUNT_NUMBER = os.getenv("BANK_ACCOUNT_NUMBER", "0025060062865")
+
+    PRO_PRICE_KES = int(os.getenv("PRO_PRICE_KES", "700"))
+    DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./nova.db")
+
+settings = Settings()

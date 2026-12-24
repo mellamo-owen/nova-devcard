@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Dashboard — Nova Dev Card</title>
+<link rel="stylesheet" href="/static/style.css?v=6"/>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/"><span class="logo-mark">N</span>Nova Dev Card</a>
+  <nav class="site-nav">
+    <button class="btn btn-secondary" onclick="logout()">Log out</button>
+  </nav>
+</header>
+
+<div class="container">
+  <div id="loading" class="muted">Loading...</div>
+  <div id="content" style="display:none">
+
+    <div class="card">
+      <div class="profile-row">
+        <img id="avatar" class="avatar" alt="avatar"/>
+        <div>
+          <h2 id="uname" class="profile-name"></h2>
+          <div class="muted" id="proStatus"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Your Card</h3>
+      <div class="preview-wrap"><img id="cardImg" alt="Your card"/></div>
+      <div class="snippet">
+        <input id="markdown" readonly/>
+        <button onclick="copyMarkdown(this)">Copy Markdown</button>
+      </div>
+      <div style="margin-top:16px">
+        <button class="btn" id="installBtn" onclick="installToGitHub(this)">Install Auto-Update to My GitHub</button>
+        <div id="installMsg" class="muted" style="margin-top:8px"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Billing</h3>
+      <div id="proBox"></div>
+      <div id="payHistory"></div>
+    </div>
+
+  </div>
+</div>
+
+
+<footer class="site-footer">
+  <a href="https://novanest-group.vercel.app" target="_blank" rel="noopener">More SaaS products from Nova Labs</a> — Services to Tech to Projects
+</footer>
+
+<script>
+let me;
+async function load() {
+  const r = await fetch("/api/me");
+  if (r.status === 401) { location.href = "/auth/github/login"; return; }
+  me = await r.json();
+  document.getElementById("loading").style.display = "none";
+  document.getElementById("content").style.display = "block";
+  document.getElementById("avatar").src = me.avatar_url;
+  document.getElementById("uname").textContent = "@" + me.github_username;
+  document.getElementById("proStatus").textContent = me.is_pro ? "Pro member" : "Free tier";
+  const url = `/api/card/${me.github_username}`;
+  document.getElementById("cardImg").src = url + `?t=${Date.now()}`;
+  document.getElementById("markdown").value = `![My GitHub Card](${location.origin}${url})`;
+
+  const proBox = document.getElementById("proBox");
+  proBox.innerHTML = me.is_pro
+    ? `<p>You're Pro. Expires: ${me.pro_expires_at ? new Date(me.pro_expires_at).toLocaleDateString() : "never"}</p>`
+    : `<p class="muted">Upgrade to Pro to remove the watermark and unlock all themes.</p><a class="btn btn-primary" href="/checkout.html">Upgrade with PostBank — KES 700/year</a>`;
+
+  const pr = await fetch("/api/payments/me");
+  const payments = await pr.json();
+  if (payments.length) {
+    let html = "<table><tr><th>Date</th><th>Bank Ref</th><th>Amount</th><th>Status</th><th>Note</th></tr>";
+    for (const p of payments) {
+      const ref = p.reference || p.mpesa_code || "";
+      html += `<tr><td>${new Date(p.created_at).toLocaleDateString()}</td><td>${ref}</td><td>KES ${p.amount_kes}</td><td><span class="badge badge-${p.status}">${p.status}</span></td><td>${p.admin_note||""}</td></tr>`;
+    }
+    html += "</table>";
+    document.getElementById("payHistory").innerHTML = html;
+  } else {
+    document.getElementById("payHistory").innerHTML = '<p class="muted">No payments yet.</p>';
+  }
+}
+function copyMarkdown(btn) {
+  navigator.clipboard.writeText(document.getElementById("markdown").value);
+  btn.textContent = "Copied!";
+  setTimeout(() => btn.textContent = "Copy Markdown", 1500);
+}
+async function installToGitHub(btn) {
+  btn.disabled = true;
+  btn.textContent = "Installing...";
+  const r = await fetch("/api/install", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({theme: "dark", crop: "face"})
+  });
+  const msg = document.getElementById("installMsg");
+  if (r.ok) {
+    const j = await r.json();
+    msg.textContent = j.message;
+    btn.textContent = "Installed";
+  } else {
+    msg.textContent = "Error: " + (await r.text());
+    btn.disabled = false;
+    btn.textContent = "Install Auto-Update to My GitHub";
+  }
+}
+async function logout() {
+  await fetch("/auth/logout", {method:"POST"});
+  location.href = "/";
+}
+load();
+</script>
+</body>
+</html>
