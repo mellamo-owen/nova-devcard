@@ -1,14 +1,16 @@
 import os
 import uuid
 import requests
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, BackgroundTasks
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import User, Payment
 from app.auth import require_user
 from app.config import settings
+from app.notify import send_whatsapp_notification
 
 router = APIRouter()
+
 
 @router.get("/api/config")
 def public_config():
@@ -17,10 +19,14 @@ def public_config():
         "account_name": settings.BANK_ACCOUNT_NAME,
         "account_number": settings.BANK_ACCOUNT_NUMBER,
         "pro_price_kes": settings.PRO_PRICE_KES,
+        "whatsapp": settings.WHATSAPP_NUMBER,
+        "whatsapp_display": settings.WHATSAPP_DISPLAY,
     }
+
 
 @router.post("/api/payments")
 async def submit_payment(
+    background_tasks: BackgroundTasks,
     reference: str = Form(...),
     screenshot: UploadFile = File(...),
     user: User = Depends(require_user),
@@ -62,7 +68,18 @@ async def submit_payment(
     )
     db.add(payment)
     db.commit()
+
+    alert = (
+        "Nova Dev Card - new payment slip\n"
+        f"User: @{user.github_username}\n"
+        f"Reference: {ref}\n"
+        f"Amount: KES {settings.PRO_PRICE_KES}\n"
+        f"Review: {settings.BASE_URL}/admin/login"
+    )
+    background_tasks.add_task(send_whatsapp_notification, alert)
+
     return {"ok": True, "message": "Bank deposit submitted. Admin will verify shortly."}
+
 
 @router.get("/api/payments/me")
 def my_payments(user: User = Depends(require_user), db: Session = Depends(get_db)):

@@ -58,3 +58,13 @@ def admin_login_page():
         str(STATIC_DIR / "admin.html"),
         headers={"X-Robots-Tag": "noindex, nofollow"},
     )
+
+
+@app.get("/inquiry.html")
+def inquiry_page():
+    return FileResponse(str(STATIC_DIR / "inquiry.html"))
+
+
+@app.get("/inquiry")
+def inquiry_redir():
+    return RedirectResponse("/inquiry.html")

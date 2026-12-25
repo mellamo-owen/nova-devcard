@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Inquiry — Nova Dev Card</title>
+<link rel="stylesheet" href="/static/style.css?v=9"/>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/"><span class="logo-mark">N</span>Nova Dev Card</a>
+  <nav class="site-nav">
+    <a href="/">Home</a>
+    <a href="/dashboard.html">Dashboard</a>
+  </nav>
+</header>
+
+<div class="container" style="max-width:640px">
+  <div class="panel" style="padding:26px">
+    <h2 style="margin-top:0">Send an Inquiry</h2>
+    <p class="muted" style="margin-top:0">
+      Fill this form and tap send. It opens WhatsApp with your message pre-filled.
+      Admin replies from <b id="waDisp">0723510672</b>.
+    </p>
+
+    <label>Your GitHub Username (optional)</label>
+    <input id="gh" placeholder="e.g. mellamo-owen"/>
+
+    <label style="margin-top:14px">Transaction Reference (if payment related, optional)</label>
+    <input id="ref" placeholder="e.g. BANK-REF-12345"/>
+
+    <label style="margin-top:14px">Message</label>
+    <textarea id="msgBox" rows="5" placeholder="Describe your question..."
+      style="width:100%;padding:10px 12px;background:var(--bg-elev);color:var(--text);border:1px solid var(--border);border-radius:9px;font-family:inherit;font-size:14px;outline:none"></textarea>
+
+    <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="sendWhatsApp()">Send on WhatsApp</button>
+      <button class="btn btn-secondary" onclick="copyMessage(this)">Copy message</button>
+    </div>
+    <p class="muted" style="margin-top:14px">
+      If WhatsApp does not open automatically, copy the message and send it to
+      <a id="waLink2" href="#">0723510672</a>.
+    </p>
+  </div>
+</div>
+
+<script>
+let WA = "254723510672";
+let WA_DISP = "0723510672";
+
+(async () => {
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("ref")) document.getElementById("ref").value = qs.get("ref");
+  if (qs.get("username")) document.getElementById("gh").value = qs.get("username");
+
+  try {
+    const r = await fetch("/api/config");
+    if (r.ok) {
+      const c = await r.json();
+      if (c.whatsapp) WA = c.whatsapp;
+      if (c.whatsapp_display) WA_DISP = c.whatsapp_display;
+      document.getElementById("waDisp").textContent = WA_DISP;
+      const waLink = document.getElementById("waLink2");
+      waLink.textContent = WA_DISP;
+      waLink.href = `https://wa.me/${WA}`;
+    }
+  } catch {}
+})();
+
+function buildText() {
+  const gh = document.getElementById("gh").value.trim();
+  const ref = document.getElementById("ref").value.trim();
+  const m = document.getElementById("msgBox").value.trim();
+  const parts = [];
+  if (gh) parts.push(`User: @${gh}`);
+  if (ref) parts.push(`Ref: ${ref}`);
+  if (m) parts.push(m);
+  return parts.join("\n") || "Hi, I have a question about Nova Dev Card.";
+}
+
+function sendWhatsApp() {
+  const url = `https://wa.me/${WA}?text=${encodeURIComponent(buildText())}`;
+  window.open(url, "_blank");
+}
+
+function copyMessage(btn) {
+  navigator.clipboard.writeText(buildText());
+  btn.textContent = "Copied";
+  setTimeout(() => btn.textContent = "Copy message", 1500);
+}
+</script>
+</body>
+</html>

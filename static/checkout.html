@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Upgrade to Pro — Nova Dev Card</title>
-<link rel="stylesheet" href="/static/style.css?v=6"/>
+<link rel="stylesheet" href="/static/style.css?v=9"/>
 </head>
 <body>
 <header class="site-header">
@@ -11,76 +11,94 @@
   <nav class="site-nav"><a href="/dashboard.html">Dashboard</a></nav>
 </header>
 
-<div class="container" style="max-width:640px">
+<div class="container" style="max-width:620px">
   <div class="glass-price-wrap" style="max-width:560px">
     <div class="glass-price-card" style="text-align:left;padding:26px">
-    <h2 style="margin-top:0">Upgrade to Pro — <span id="price">KES 700</span> / year</h2>
-    <p class="muted">Bank deposit or bank transfer only.</p>
-
-    <div class="detail-grid">
-      <div class="detail-row"><span class="k">Bank</span><span class="v" id="bank_name">PostBank</span></div>
-      <div class="detail-row"><span class="k">Account Name</span><span class="v" id="account_name">Mickowen Khaseke</span></div>
-      <div class="detail-row">
-        <span class="k">Account Number</span>
-        <span style="display:flex;align-items:center;gap:10px">
-          <span class="v" id="account_number">0025060062865</span>
-          <button class="copy-btn" onclick="copyText('account_number', this)">Copy</button>
-        </span>
+      <div class="glass-tier" style="justify-content:flex-start;margin-bottom:16px">
+        <span>Pro</span>
+        <span class="glass-pill">KES 700 / year</span>
       </div>
-      <div class="detail-row"><span class="k">Amount</span><span class="v" id="price2">KES 700</span></div>
-    </div>
 
-    <ol class="steps">
-      <li>Deposit or transfer the amount to the account above.</li>
-      <li>Keep your bank slip or transfer receipt.</li>
-      <li>Enter the transaction reference and upload a screenshot below.</li>
-      <li>Admin verifies and activates Pro.</li>
-    </ol>
+      <p class="muted" style="margin:0 0 14px">Bank deposit or bank transfer only.</p>
 
-    <form id="payForm">
-      <label>Bank Transaction Reference / Slip Number</label>
-      <input name="reference" placeholder="e.g. BANK-REF-12345" required/>
-      <br/><br/>
-      <label>Bank Slip / Transfer Screenshot</label>
-      <input type="file" name="screenshot" accept="image/*" required/>
-      <br/><br/>
-      <button type="submit">Submit Bank Deposit</button>
-    </form>
-    <div id="msg" class="muted" style="margin-top:16px"></div>
+      <div class="detail-grid">
+        <div class="detail-row"><span class="k">Bank</span><span class="v" id="bank_name">PostBank</span></div>
+        <div class="detail-row"><span class="k">Account Name</span><span class="v" id="account_name">Mickowen Khaseke</span></div>
+        <div class="detail-row">
+          <span class="k">Account Number</span>
+          <span style="display:flex;align-items:center;gap:10px">
+            <span class="v" id="account_number">0025060062865</span>
+            <button class="copy-btn" onclick="copyText('account_number', this)">Copy</button>
+          </span>
+        </div>
+        <div class="detail-row"><span class="k">Amount</span><span class="v" id="price2">KES 700</span></div>
+      </div>
+
+      <ol class="steps">
+        <li>Deposit or transfer the amount to the account above.</li>
+        <li>Keep your bank slip or transfer receipt.</li>
+        <li>Enter the transaction reference and upload a screenshot below.</li>
+        <li>Admin verifies and activates Pro.</li>
+      </ol>
+
+      <form id="payForm">
+        <label>Bank Transaction Reference / Slip Number</label>
+        <input name="reference" placeholder="e.g. BANK-REF-12345" required/>
+        <br/><br/>
+        <label>Bank Slip / Transfer Screenshot</label>
+        <input type="file" name="screenshot" accept="image/*" required/>
+        <br/><br/>
+        <button type="submit" class="glass-cta" style="max-width:100%">Submit Bank Deposit</button>
+      </form>
+
+      <div id="msg" class="muted" style="margin-top:16px"></div>
+
+      <div class="muted" style="margin-top:18px;border-top:1px solid rgba(255,255,255,.08);padding-top:14px;line-height:1.6">
+        <b>Not approved after 30 minutes?</b><br/>
+        WhatsApp <a id="waLink" href="#" target="_blank" rel="noopener" style="color:#7cc4ff;font-weight:600">0723510672</a>
+        with your transaction reference. Or use the
+        <a href="/inquiry.html">inquiry page</a>.
+      </div>
     </div>
   </div>
 </div>
 
-
-<footer class="site-footer">
-  <a href="https://novanest-group.vercel.app" target="_blank" rel="noopener">More SaaS products from Nova Labs</a> — Services to Tech to Projects
-</footer>
-
 <script>
+let WA = "254723510672";
+
 function copyText(id, btn) {
   navigator.clipboard.writeText(document.getElementById(id).textContent);
   btn.textContent = "Copied";
   setTimeout(() => btn.textContent = "Copy", 1500);
 }
+
 (async () => {
   const r = await fetch("/api/config");
   if (r.ok) {
     const c = await r.json();
-    document.getElementById("price").textContent = `KES ${c.pro_price_kes}`;
+    if (c.whatsapp) WA = c.whatsapp;
     document.getElementById("price2").textContent = `KES ${c.pro_price_kes}`;
     document.getElementById("bank_name").textContent = c.bank_name;
     document.getElementById("account_name").textContent = c.account_name;
     document.getElementById("account_number").textContent = c.account_number;
+    const disp = c.whatsapp_display || "0723510672";
+    const wa = document.getElementById("waLink");
+    wa.textContent = disp;
+    wa.href = `https://wa.me/${WA}?text=${encodeURIComponent("Hi, my Nova Dev Card Pro deposit is still pending after 30 minutes. Reference: ")}`;
   }
 })();
+
 document.getElementById("payForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const formData = new FormData(e.target);
+  const ref = (formData.get("reference") || "").toString().trim();
   const r = await fetch("/api/payments", {method:"POST", body: formData});
   const msg = document.getElementById("msg");
   if (r.ok) {
     const j = await r.json();
-    msg.textContent = j.message;
+    msg.innerHTML = `Submitted. ${j.message}<br/><span style="color:#9fb2d6">Reference: <b>${ref}</b></span>`;
+    const wa = document.getElementById("waLink");
+    wa.href = `https://wa.me/${WA}?text=${encodeURIComponent("Hi, my Nova Dev Card Pro deposit is still pending after 30 minutes. Reference: " + ref)}`;
     e.target.reset();
   } else {
     msg.textContent = "Error: " + (await r.text());
