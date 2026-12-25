@@ -580,3 +580,87 @@ body {
   .hero h1 { font-size: 32px; }
   .glass-price-big { font-size: 50px; }
 }
+
+/* Unified glass pricing cards for Free and Pro */
+.pricing {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 22px;
+  max-width: 900px;
+  align-items: stretch;
+}
+.pricing .glass-price-wrap {
+  max-width: none;
+  margin: 0;
+  display: flex;
+  width: 100%;
+}
+.pricing .glass-price-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+
+/* Free tier subtle emerald glass glow */
+.glass-price-wrap.free-tier {
+  background: linear-gradient(145deg, rgba(16,185,129,.65), rgba(34,211,238,.25) 45%, rgba(15,23,42,.2) 70%, rgba(16,185,129,.45));
+  box-shadow: 0 0 60px rgba(16,185,129,.15), 0 24px 60px rgba(0,0,0,.65);
+}
+.glass-price-wrap.free-tier .glass-price-card {
+  background:
+    radial-gradient(260px 180px at 0% 0%, rgba(16,185,129,.22), transparent 65%),
+    radial-gradient(260px 200px at 100% 100%, rgba(34,211,238,.16), transparent 65%),
+    linear-gradient(180deg, #071318, #05090d 65%, #071216);
+}
+.glass-price-wrap.free-tier .glass-price-big {
+  font-size: 64px;
+}
+
+/* Features list inside glass cards */
+.glass-features {
+  list-style: none;
+  padding: 0;
+  margin: 0 auto 24px;
+  display: grid;
+  gap: 9px;
+  text-align: left;
+  max-width: 300px;
+  font-size: 13.5px;
+  color: #c9d8e6;
+}
+.glass-features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+.glass-features li::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: rgba(16,185,129,.18);
+  border: 1px solid rgba(16,185,129,.55);
+  flex: none;
+  margin-top: 2px;
+  box-shadow: inset 0 0 0 3px rgba(16,185,129,.45);
+}
+
+/* Free CTA button */
+.glass-cta.free-cta {
+  background: linear-gradient(135deg, #10b981, #0d9488);
+  color: #03110c;
+  box-shadow: 0 6px 24px rgba(16,185,129,.28);
+}
+.glass-cta.free-cta:hover {
+  background: linear-gradient(135deg, #34d399, #14b8a6);
+}
+
+/* Keep CTA pinned to bottom */
+.pricing .glass-cta {
+  margin-top: auto;
+}
+
+@media (max-width: 720px) {
+  .glass-price-wrap.free-tier .glass-price-big { font-size: 52px; }
+}

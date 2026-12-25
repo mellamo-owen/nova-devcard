@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Nova Dev Card — Dynamic GitHub Profile Cards</title>
 <meta name="description" content="Neofetch-style dynamic GitHub profile card with ASCII avatar, live stats and automatic daily updates."/>
-<link rel="stylesheet" href="/static/style.css?v=11"/>
+<link rel="stylesheet" href="/static/style.css?v=12"/>
 </head>
 <body>
 <header class="site-header">
@@ -111,16 +111,28 @@
       <p>Free forever. Upgrade once for a year of Pro.</p>
     </div>
     <div class="pricing">
-      <div class="price-card">
-        <h3>Free</h3>
-        <div class="price-tag">KES 0</div>
-        <div class="price-sub">forever</div>
-        <ul>
-          <li>Neofetch ASCII card</li>
-          <li>Dark, Light and Glass themes</li>
-          <li>Small watermark</li>
-        </ul>
-        <a class="btn btn-secondary" href="#demo">Use free</a>
+      <div class="glass-price-wrap free-tier">
+        <div class="glass-price-card">
+          <div class="glass-tier">
+            <span>Free</span>
+            <span class="glass-pill">STARTER</span>
+          </div>
+          <div>
+            <span class="glass-currency">KES</span><span class="glass-price-big">0</span>
+          </div>
+          <div class="glass-period">Forever</div>
+          <p class="glass-copy">
+            Everything you need to stand out on GitHub without spending a shilling.
+          </p>
+          <ul class="glass-features">
+            <li>Neofetch ASCII card</li>
+            <li>Dark, Light and Glass themes</li>
+            <li>Live GitHub stats preview</li>
+            <li>Small footer watermark</li>
+          </ul>
+          <a class="glass-cta free-cta" href="#demo">Use free <span>&rarr;</span></a>
+          <div class="glass-foot">No card required. Free forever.</div>
+        </div>
       </div>
 
       <div class="glass-price-wrap">
@@ -136,6 +148,12 @@
           <p class="glass-copy">
             Serious profile card for serious developers. No watermark, all themes, auto-updates to your repo.
           </p>
+          <ul class="glass-features">
+            <li>No watermark</li>
+            <li>Tokyo Night and Matrix themes</li>
+            <li>Custom tagline and face crop</li>
+            <li>Daily auto-update installed to your repo</li>
+          </ul>
           <a class="glass-cta" href="/dashboard.html">Get Pro <span>&rarr;</span></a>
           <div class="glass-foot">Billed KES 700 yearly via PostBank</div>
         </div>
