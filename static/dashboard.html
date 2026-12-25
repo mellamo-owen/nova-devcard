@@ -3,12 +3,15 @@
 <head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Dashboard — Nova Dev Card</title>
-<link rel="stylesheet" href="/static/style.css?v=6"/>
+<link rel="stylesheet" href="/static/style.css?v=11"/>
 </head>
 <body>
 <header class="site-header">
   <a class="brand" href="/"><span class="logo-mark">N</span>Nova Dev Card</a>
-  <nav class="site-nav">
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="site-nav" id="siteNav">
     <button class="btn btn-secondary" onclick="logout()">Log out</button>
   </nav>
 </header>
@@ -133,5 +136,6 @@ async function logout() {
 }
 load();
 </script>
+<script src="/static/nav.js?v=1"></script>
 </body>
 </html>

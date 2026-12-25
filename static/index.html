@@ -5,12 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Nova Dev Card — Dynamic GitHub Profile Cards</title>
 <meta name="description" content="Neofetch-style dynamic GitHub profile card with ASCII avatar, live stats and automatic daily updates."/>
-<link rel="stylesheet" href="/static/style.css?v=6"/>
+<link rel="stylesheet" href="/static/style.css?v=11"/>
 </head>
 <body>
 <header class="site-header">
   <a class="brand" href="/"><span class="logo-mark">N</span>Nova Dev Card</a>
-  <nav class="site-nav">
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="site-nav" id="siteNav">
     <a href="#features">Features</a>
     <a href="#demo">Demo</a>
     <a href="#pricing">Pricing</a>
@@ -195,5 +198,6 @@ function copyMarkdown(btn) {
 }
 update();
 </script>
+<script src="/static/nav.js?v=1"></script>
 </body>
 </html>
