@@ -88,5 +88,22 @@ function copyMessage(btn) {
   setTimeout(() => btn.textContent = "Copy message", 1500);
 }
 </script>
+<footer class="site-footer" id="nova-footer">
+  <div>&copy; <span class="nova-year">2026</span> Nova Dev Card &mdash; Novanest Digital Company. All rights reserved.</div>
+  <div style="margin-top:6px">
+    <a href="https://novanest-group.vercel.app" target="_blank" rel="noopener">Nova Labs</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/inquiry.html">Contact / Inquiry</a>
+  </div>
+</footer>
+<script>
+  (function () {
+    var y = new Date().getFullYear();
+    document.querySelectorAll(".nova-year").forEach(function (el) {
+      el.textContent = y;
+    });
+  })();
+</script>
+
 </body>
 </html>

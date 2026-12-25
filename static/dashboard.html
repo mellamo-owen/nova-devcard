@@ -51,9 +51,23 @@
 </div>
 
 
-<footer class="site-footer">
-  <a href="https://novanest-group.vercel.app" target="_blank" rel="noopener">More SaaS products from Nova Labs</a> — Services to Tech to Projects
+<footer class="site-footer" id="nova-footer">
+  <div>&copy; <span class="nova-year">2026</span> Nova Dev Card &mdash; Novanest Digital Company. All rights reserved.</div>
+  <div style="margin-top:6px">
+    <a href="https://novanest-group.vercel.app" target="_blank" rel="noopener">Nova Labs</a>
+    &nbsp;&middot;&nbsp;
+    <a href="/inquiry.html">Contact / Inquiry</a>
+  </div>
 </footer>
+<script>
+  (function () {
+    var y = new Date().getFullYear();
+    document.querySelectorAll(".nova-year").forEach(function (el) {
+      el.textContent = y;
+    });
+  })();
+</script>
+
 
 <script>
 let me;
