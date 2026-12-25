@@ -4,52 +4,102 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Admin Dashboard — Nova Dev Card</title>
-<link rel="stylesheet" href="/static/style.css?v=13"/>
+<link rel="stylesheet" href="/static/style.css?v=14"/>
 </head>
-<body>
-<div id="loginView" style="max-width:420px;margin:60px auto;padding:0 16px">
-  <div class="panel">
-    <h2 style="margin-top:0">Admin Login</h2>
-    <label>Password</label>
-    <input id="pw" type="password" placeholder="Admin password" onkeydown="if(event.key==='Enter')login()"/>
-    <br/><br/>
-    <button class="btn btn-primary" onclick="login()">Sign In</button>
-    <div id="loginMsg" class="muted" style="margin-top:10px"></div>
+<body class="admin-page">
+
+<!-- Login View -->
+<div id="loginView" class="admin-login-view">
+  <div class="admin-login-card">
+    <div class="login-brand">
+      <span class="logo-mark">N</span>
+      <div>
+        <div class="login-title">Nova Dev Card</div>
+        <div class="login-sub">Admin Console</div>
+      </div>
+    </div>
+    <h2>Sign in</h2>
+    <p class="muted" style="margin-top:0">Enter your admin password to manage users and PostBank deposits.</p>
+    <label>Admin Password</label>
+    <input id="pw" type="password" placeholder="••••••••••••" onkeydown="if(event.key==='Enter')login()"/>
+    <div id="loginMsg" class="login-error"></div>
+    <button class="btn btn-primary login-btn" onclick="login()">Sign In to Dashboard</button>
   </div>
 </div>
 
+<!-- Admin App View -->
 <div id="appView" class="admin-shell" style="display:none">
-  <aside class="admin-sidebar">
+
+  <!-- Mobile top bar -->
+  <div class="admin-mobile-bar">
+    <div class="side-brand" style="border:none;padding:0;margin:0">
+      <span class="logo-mark">N</span>
+      <span>Nova</span>
+      <span class="badge-admin">ADMIN</span>
+    </div>
+    <button class="nav-toggle" aria-label="Toggle admin menu" onclick="toggleSidebar()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" id="adminSidebar">
     <div class="side-brand">
       <span class="logo-mark">N</span>
       <span>Nova</span>
       <span class="badge-admin">ADMIN</span>
     </div>
-    <button class="side-item active" onclick="loadDashboard()">Dashboard</button>
-    <a class="side-item" href="/" target="_blank" style="text-decoration:none">Live Site</a>
-    <a class="side-item" href="/checkout.html" target="_blank" style="text-decoration:none">Checkout Page</a>
-    <button class="side-item" onclick="window.scrollTo({top:0,behavior:'smooth'})">Payments</button>
+
+    <div class="side-section-label">Overview</div>
+    <button class="side-item active" onclick="closeSidebar();loadDashboard()">
+      <span class="side-dot"></span> Dashboard
+    </button>
+    <button class="side-item" onclick="closeSidebar();loadDashboard();window.scrollTo({top:0,behavior:'smooth'})">
+      <span class="side-dot"></span> Pending Deposits
+    </button>
+
+    <div class="side-section-label">Site</div>
+    <a class="side-item" href="/" target="_blank" rel="noopener">
+      <span class="side-dot"></span> Live Site
+    </a>
+    <a class="side-item" href="/checkout.html" target="_blank" rel="noopener">
+      <span class="side-dot"></span> Checkout Page
+    </a>
+    <a class="side-item" href="/inquiry.html" target="_blank" rel="noopener">
+      <span class="side-dot"></span> Inquiry Page
+    </a>
+
     <div class="side-spacer"></div>
-    <button class="side-item danger" onclick="logout()">Sign Out</button>
+
+    <button class="side-item danger" onclick="logout()">
+      <span class="side-dot"></span> Sign Out
+    </button>
   </aside>
 
+  <!-- Backdrop for mobile drawer -->
+  <div class="admin-backdrop" id="adminBackdrop" onclick="closeSidebar()"></div>
+
+  <!-- Main content -->
   <main class="admin-main">
     <div class="admin-topbar">
       <div>
         <h1>Admin Dashboard</h1>
         <div class="muted">System overview and management</div>
       </div>
-      <div style="display:flex;gap:10px">
+      <div class="topbar-actions">
         <button class="btn btn-secondary" onclick="loadDashboard()">Refresh</button>
-        <a class="btn btn-primary" href="/" target="_blank">Open Site</a>
+        <a class="btn btn-primary" href="/" target="_blank" rel="noopener">Open Site</a>
       </div>
     </div>
 
+    <!-- Primary KPIs -->
     <div class="kpi-grid" id="kpiGrid"></div>
+
+    <!-- Secondary compact strip -->
     <div class="mini-strip" id="miniStrip"></div>
 
     <div class="admin-columns">
-      <div>
+      <div class="admin-col-main">
         <div class="panel">
           <div class="panel-head">
             <h3>Pending Bank Deposits</h3>
@@ -60,26 +110,22 @@
 
         <div class="panel">
           <div class="panel-head">
-            <h3>Recent Users</h3>
-          </div>
-          <div id="recentUsers"></div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head">
             <h3>All Payment Submissions</h3>
+            <span class="muted" id="allCountLbl"></span>
           </div>
           <div id="allPayments"></div>
         </div>
       </div>
 
-      <div>
+      <div class="admin-col-side">
         <div class="panel">
-          <div class="panel-head"><h3>Quick Actions</h3></div>
-          <div class="card" style="margin-bottom:10px;background:#090d12;padding:14px">
+          <div class="panel-head">
+            <h3>Quick Actions</h3>
+          </div>
+          <div class="quick-pro-box">
             <label>Toggle Pro for GitHub Username</label>
-            <input id="toggleUser" placeholder="e.g. mellamo-owen" style="margin-bottom:8px"/>
-            <button class="btn btn-primary" style="width:100%" onclick="togglePro()">Toggle Pro Status</button>
+            <input id="toggleUser" placeholder="e.g. mellamo-owen"/>
+            <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="togglePro()">Toggle Pro Status</button>
             <div id="toggleMsg" class="muted" style="margin-top:8px"></div>
           </div>
           <button class="quick-action" onclick="loadDashboard()">
@@ -88,7 +134,7 @@
               <small>Reload users and payment slips</small>
             </div>
           </button>
-          <a class="quick-action" href="/checkout.html" target="_blank" style="text-decoration:none">
+          <a class="quick-action" href="/checkout.html" target="_blank" rel="noopener" style="text-decoration:none">
             <div>
               Checkout Page
               <small>Preview PostBank deposit details</small>
@@ -97,12 +143,19 @@
         </div>
 
         <div class="panel">
+          <div class="panel-head">
+            <h3>Recent Users</h3>
+          </div>
+          <div id="recentUsers"></div>
+        </div>
+
+        <div class="panel">
           <div class="panel-head"><h3>Bank Account</h3></div>
-          <div class="muted" style="line-height:1.8">
-            <div>PostBank</div>
-            <div>Mickowen Khaseke</div>
-            <div style="font-family:monospace;color:#e6edf3">0025060062865</div>
-            <div>KES 700 / year</div>
+          <div class="bank-info">
+            <div class="bank-row"><span>Bank</span><b>PostBank</b></div>
+            <div class="bank-row"><span>Account Name</span><b>Mickowen Khaseke</b></div>
+            <div class="bank-row"><span>Account No.</span><b class="mono">0025060062865</b></div>
+            <div class="bank-row"><span>Price</span><b>KES 700 / year</b></div>
           </div>
         </div>
       </div>
@@ -111,8 +164,6 @@
 </div>
 
 <script>
-let attempt = 0;
-
 async function login() {
   const password = document.getElementById("pw").value;
   const r = await fetch("/auth/admin/login", {
@@ -133,6 +184,17 @@ function showApp() {
   document.getElementById("loginView").style.display = "none";
   document.getElementById("appView").style.display = "grid";
   loadDashboard();
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById("adminSidebar");
+  const bd = document.getElementById("adminBackdrop");
+  const open = sb.classList.toggle("open");
+  bd.classList.toggle("open", open);
+}
+function closeSidebar() {
+  document.getElementById("adminSidebar").classList.remove("open");
+  document.getElementById("adminBackdrop").classList.remove("open");
 }
 
 async function loadDashboard() {
@@ -163,7 +225,7 @@ async function loadDashboard() {
     <div class="kpi-card">
       <div class="kpi-head">
         <div class="kpi-icon amber">!</div>
-        <span class="kpi-pill" style="background:rgba(210,153,34,.15);color:#e3b341">Pending</span>
+        <span class="kpi-pill amber">Pending</span>
       </div>
       <div class="kpi-val">${s.pending_count}</div>
       <div class="kpi-label">Pending Payments</div>
@@ -171,7 +233,7 @@ async function loadDashboard() {
     </div>
     <div class="kpi-card">
       <div class="kpi-head">
-        <div class="kpi-icon green">K</div>
+        <div class="kpi-icon emerald">K</div>
         <span class="kpi-pill">Revenue</span>
       </div>
       <div class="kpi-val">KES ${s.total_revenue_kes}</div>
@@ -182,35 +244,30 @@ async function loadDashboard() {
 
   document.getElementById("miniStrip").innerHTML = `
     <div class="mini-card">
-      <div>
-        <div class="num">${s.pending_count}</div>
-        <div class="lbl">Pending Reviews</div>
-      </div>
+      <div class="mini-num">${s.pending_count}</div>
+      <div class="mini-lbl">Pending Reviews</div>
     </div>
     <div class="mini-card">
-      <div>
-        <div class="num">${s.approved_count}</div>
-        <div class="lbl">Approved Payments</div>
-      </div>
+      <div class="mini-num">${s.approved_count}</div>
+      <div class="mini-lbl">Approved Payments</div>
     </div>
     <div class="mini-card">
-      <div>
-        <div class="num">${s.rejected_count}</div>
-        <div class="lbl">Rejected Payments</div>
-      </div>
+      <div class="mini-num">${s.rejected_count}</div>
+      <div class="mini-lbl">Rejected Payments</div>
     </div>
   `;
 
   document.getElementById("pendingCountLbl").textContent = `${s.pending_count} waiting`;
+  document.getElementById("allCountLbl").textContent = `${s.total_payments} total`;
   renderPayments("pendingList", data.pending_payments, true);
-  renderPayments("allPayments", data.all_payments, false);
+  renderPayments("allPayments", data.all_payments.slice(0, 15), false);
 
   const usersEl = document.getElementById("recentUsers");
   if (!data.recent_users.length) {
     usersEl.innerHTML = '<p class="muted">No users signed in yet.</p>';
   } else {
     usersEl.innerHTML = data.recent_users.map(u => `
-      <div class="list-row">
+      <div class="list-row compact">
         <div class="list-left">
           <div class="list-avatar">
             ${u.avatar_url ? `<img src="${u.avatar_url}" alt="">` : (u.name || u.username || "?").slice(0,1).toUpperCase()}
@@ -220,10 +277,9 @@ async function loadDashboard() {
               ${u.name || u.username}
               <span class="tag ${u.is_pro ? 'tag-green' : 'tag-blue'}">${u.is_pro ? 'Pro' : 'Free'}</span>
             </div>
-            <div class="list-sub">@${u.username} ${u.email ? "• " + u.email : ""}</div>
+            <div class="list-sub">@${u.username}</div>
           </div>
         </div>
-        <span class="muted">${new Date(u.created_at).toLocaleDateString()}</span>
       </div>
     `).join("");
   }
@@ -232,26 +288,27 @@ async function loadDashboard() {
 function renderPayments(elId, list, showActions) {
   const el = document.getElementById(elId);
   if (!list || !list.length) {
-    el.innerHTML = '<p class="muted">No payments found.</p>';
+    el.innerHTML = '<div class="empty-state">No payments found.</div>';
     return;
   }
   el.innerHTML = list.map(p => `
-    <div class="list-row">
-      <div class="list-left">
-        <div class="list-avatar">${(p.user || "?").slice(0,1).toUpperCase()}</div>
-        <div>
-          <div class="list-title">
-            @${p.user}
-            <span class="tag tag-${p.status === 'approved' ? 'green' : p.status === 'pending' ? 'amber' : 'red'}">${p.status}</span>
+    <div class="pay-item">
+      <div class="pay-top">
+        <div class="pay-user">
+          <div class="list-avatar">${(p.user || "?").slice(0,1).toUpperCase()}</div>
+          <div>
+            <div class="list-title">@${p.user}</div>
+            <div class="pay-ref">Ref: ${p.mpesa_code} • KES ${p.amount_kes}</div>
+            <div class="pay-date">${new Date(p.created_at).toLocaleString()}</div>
           </div>
-          <div class="list-sub">Ref: ${p.mpesa_code} • KES ${p.amount_kes} • ${new Date(p.created_at).toLocaleString()}</div>
         </div>
+        <span class="tag tag-${p.status === 'approved' ? 'green' : p.status === 'pending' ? 'amber' : 'red'}">${p.status}</span>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <a class="btn btn-secondary" style="padding:6px 10px;font-size:12px" href="${p.screenshot_url}" target="_blank">Slip</a>
+      <div class="pay-actions">
+        <a class="btn btn-secondary btn-sm" href="${p.screenshot_url}" target="_blank">View Slip</a>
         ${showActions ? `
-          <button class="btn" style="padding:6px 10px;font-size:12px" onclick="approve(${p.id})">Approve</button>
-          <button class="btn btn-danger" style="padding:6px 10px;font-size:12px" onclick="reject(${p.id})">Reject</button>
+          <button class="btn btn-sm" onclick="approve(${p.id})">Approve</button>
+          <button class="btn btn-danger btn-sm" onclick="reject(${p.id})">Reject</button>
         ` : ""}
       </div>
     </div>
@@ -260,18 +317,14 @@ function renderPayments(elId, list, showActions) {
 
 async function approve(id) {
   await fetch(`/api/admin/payments/${id}/approve`, {
-    method: "POST",
-    headers: {"Content-Type":"application/json"},
-    body: "{}"
+    method: "POST", headers: {"Content-Type":"application/json"}, body: "{}"
   });
   loadDashboard();
 }
 
 async function reject(id) {
   await fetch(`/api/admin/payments/${id}/reject`, {
-    method: "POST",
-    headers: {"Content-Type":"application/json"},
-    body: "{}"
+    method: "POST", headers: {"Content-Type":"application/json"}, body: "{}"
   });
   loadDashboard();
 }
@@ -281,9 +334,7 @@ async function togglePro() {
   const msg = document.getElementById("toggleMsg");
   if (!username) return;
   const r = await fetch(`/api/admin/user/${username}/toggle-pro`, {
-    method: "POST",
-    headers: {"Content-Type":"application/json"},
-    body: "{}"
+    method: "POST", headers: {"Content-Type":"application/json"}, body: "{}"
   });
   if (r.ok) {
     const j = await r.json();
@@ -304,22 +355,5 @@ async function logout() {
   if (r.ok) showApp();
 })();
 </script>
-<footer class="site-footer" id="nova-footer">
-  <div>&copy; <span class="nova-year">2026</span> Nova Dev Card &mdash; Novanest Digital Company. All rights reserved.</div>
-  <div style="margin-top:6px">
-    <a href="https://novanest-group.vercel.app" target="_blank" rel="noopener">Nova Labs</a>
-    &nbsp;&middot;&nbsp;
-    <a href="/inquiry.html">Contact / Inquiry</a>
-  </div>
-</footer>
-<script>
-  (function () {
-    var y = new Date().getFullYear();
-    document.querySelectorAll(".nova-year").forEach(function (el) {
-      el.textContent = y;
-    });
-  })();
-</script>
-
 </body>
 </html>
