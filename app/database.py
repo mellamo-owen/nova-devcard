@@ -4,20 +4,34 @@ from sqlalchemy.orm import sessionmaker, declarative_base
 from sqlalchemy.pool import NullPool
 from app.config import settings
 
-is_sqlite = settings.DATABASE_URL.startswith("sqlite")
+db_url = settings.DATABASE_URL
+
+if db_url.startswith("postgres://"):
+    db_url = "postgresql://" + db_url[len("postgres://"):]
+
+is_sqlite = db_url.startswith("sqlite")
+
+if os.getenv("VERCEL") and is_sqlite:
+    db_url = "sqlite:////tmp/nova.db"
 
 if is_sqlite:
-    path = settings.DATABASE_URL[len("sqlite:///"):]
+    path = db_url[len("sqlite:///"):]
     parent = os.path.dirname(path)
-    if parent:
-        os.makedirs(parent, exist_ok=True)
+    if parent and parent != ".":
+        try:
+            os.makedirs(parent, exist_ok=True)
+        except OSError:
+            pass
     engine = create_engine(
-        settings.DATABASE_URL,
+        db_url,
         connect_args={"check_same_thread": False},
     )
 else:
+    if "sslmode=" not in db_url:
+        sep = "&" if "?" in db_url else "?"
+        db_url = f"{db_url}{sep}sslmode=require"
     engine = create_engine(
-        settings.DATABASE_URL,
+        db_url,
         poolclass=NullPool,
         pool_pre_ping=True,
     )

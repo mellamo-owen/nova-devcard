@@ -1,13 +1,22 @@
+import os
+from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
+
 from app.database import engine, Base
 from app.config import settings
 from app.auth import router as auth_router
 from app.routers import cards, users, payments, admin
 
-Base.metadata.create_all(bind=engine)
+BASE_DIR = Path(__file__).resolve().parent.parent
+STATIC_DIR = BASE_DIR / "static"
+
+try:
+    Base.metadata.create_all(bind=engine)
+except Exception as e:
+    print("DB init warning:", e)
 
 app = FastAPI(title="Nova Dev Card")
 
@@ -24,19 +33,20 @@ app.include_router(users.router)
 app.include_router(payments.router)
 app.include_router(admin.router)
 
-app.mount("/static", StaticFiles(directory="static"), name="static")
+if STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 @app.get("/")
 def home():
-    return FileResponse("static/index.html")
+    return FileResponse(str(STATIC_DIR / "index.html"))
 
 @app.get("/dashboard.html")
 def dashboard_page():
-    return FileResponse("static/dashboard.html")
+    return FileResponse(str(STATIC_DIR / "dashboard.html"))
 
 @app.get("/checkout.html")
 def checkout_page():
-    return FileResponse("static/checkout.html")
+    return FileResponse(str(STATIC_DIR / "checkout.html"))
 
 @app.get("/admin")
 def admin_root():
@@ -45,6 +55,6 @@ def admin_root():
 @app.get("/admin/login")
 def admin_login_page():
     return FileResponse(
-        "static/admin.html",
-        headers={"X-Robots-Tag": "noindex, nofollow"}
+        str(STATIC_DIR / "admin.html"),
+        headers={"X-Robots-Tag": "noindex, nofollow"},
     )

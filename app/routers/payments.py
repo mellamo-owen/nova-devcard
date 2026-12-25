@@ -1,12 +1,12 @@
 import os
 import uuid
+import requests
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import User, Payment
 from app.auth import require_user
 from app.config import settings
-from supabase import create_client
 
 router = APIRouter()
 
@@ -39,17 +39,19 @@ async def submit_payment(
     content = await screenshot.read()
     ext = os.path.splitext(screenshot.filename or "")[1] or ".png"
     fname = f"{uuid.uuid4().hex}{ext}"
+    bucket = settings.SUPABASE_BUCKET
 
-    supabase = create_client(settings.SUPABASE_URL, settings.SUPABASE_SERVICE_ROLE_KEY)
-    try:
-        supabase.storage.from_(settings.SUPABASE_BUCKET).upload(
-            path=fname,
-            file=content,
-            file_options={"content-type": screenshot.content_type},
-        )
-        public_url = supabase.storage.from_(settings.SUPABASE_BUCKET).get_public_url(fname)
-    except Exception as e:
-        raise HTTPException(500, f"Upload failed: {e}")
+    upload_url = f"{settings.SUPABASE_URL.rstrip('/')}/storage/v1/object/{bucket}/{fname}"
+    headers = {
+        "Authorization": f"Bearer {settings.SUPABASE_SERVICE_ROLE_KEY}",
+        "Content-Type": screenshot.content_type,
+        "x-upsert": "true",
+    }
+    r = requests.post(upload_url, headers=headers, data=content, timeout=30)
+    if r.status_code not in (200, 201):
+        raise HTTPException(500, f"Upload failed: {r.status_code} {r.text[:200]}")
+
+    public_url = f"{settings.SUPABASE_URL.rstrip('/')}/storage/v1/object/public/{bucket}/{fname}"
 
     payment = Payment(
         user_id=user.id,
