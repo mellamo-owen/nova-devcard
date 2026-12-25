@@ -664,3 +664,199 @@ body {
 @media (max-width: 720px) {
   .glass-price-wrap.free-tier .glass-price-big { font-size: 52px; }
 }
+
+/* ===== Free vs Pro comparison ===== */
+.compare-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  max-width: 900px;
+  margin: 0 auto 30px;
+}
+
+.compare-card {
+  position: relative;
+  border-radius: 22px;
+  padding: 26px 22px;
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(240px 160px at 0% 0%, rgba(16,185,129,.16), transparent 65%),
+    linear-gradient(180deg, #071318, #05090d);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.compare-card::after {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: 22px;
+  border: 1px solid rgba(16,185,129,.35);
+  pointer-events: none;
+}
+.compare-card.pro {
+  background:
+    radial-gradient(240px 160px at 0% 0%, rgba(34,211,238,.22), transparent 65%),
+    radial-gradient(240px 180px at 100% 100%, rgba(65,105,225,.28), transparent 65%),
+    linear-gradient(180deg, #080f24, #050913);
+  box-shadow: 0 0 60px rgba(65,105,225,.18), 0 22px 55px rgba(0,0,0,.55);
+}
+.compare-card.pro::after {
+  border-color: rgba(65,105,225,.55);
+}
+
+.compare-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+}
+.compare-tier {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+.compare-tier.free {
+  background: rgba(16,185,129,.16);
+  color: #34d399;
+  border: 1px solid rgba(16,185,129,.35);
+}
+.compare-tier.pro {
+  background: rgba(65,105,225,.2);
+  color: #9fb2ff;
+  border: 1px solid rgba(65,105,225,.5);
+}
+.compare-price {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  color: #e8eefc;
+}
+.compare-price small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: 4px;
+}
+
+.compare-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 22px;
+  display: grid;
+  gap: 10px;
+  font-size: 13.5px;
+  color: #c9d8e6;
+}
+.compare-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.45;
+}
+.compare-list li::before {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  margin-top: 1px;
+}
+.compare-list li.yes::before {
+  content: "✓";
+  background: rgba(16,185,129,.18);
+  color: #34d399;
+  border: 1px solid rgba(16,185,129,.5);
+}
+.compare-list li.no::before {
+  content: "✕";
+  background: rgba(255,255,255,.04);
+  color: #6b7a90;
+  border: 1px solid rgba(255,255,255,.1);
+}
+.compare-card.pro .compare-list li.yes::before {
+  background: rgba(65,105,225,.22);
+  color: #9fb2ff;
+  border-color: rgba(65,105,225,.55);
+}
+.compare-list li.no { color: #7e8ea6; }
+.compare-card.pro .compare-list li b { color: #e8eefc; }
+
+.compare-card .glass-cta {
+  margin-top: auto;
+  width: 100%;
+  max-width: none;
+  justify-content: center;
+}
+
+/* Why Pro block */
+.compare-why {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 22px;
+  border-radius: 18px;
+  background: rgba(12,17,22,.72);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.compare-why h3 {
+  margin: 0 0 16px;
+  font-size: 15px;
+  color: #e8eefc;
+}
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.compare-why-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.025);
+  border: 1px solid var(--border);
+}
+.compare-why-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--emerald), var(--royal));
+  color: #030405;
+  font-weight: 800;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.compare-why-item b {
+  display: block;
+  font-size: 13.5px;
+  color: #e8eefc;
+  margin-bottom: 3px;
+}
+.compare-why-item p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 720px) {
+  .compare-wrap { grid-template-columns: 1fr; }
+  .compare-grid { grid-template-columns: 1fr; }
+  .compare-price { font-size: 26px; }
+  .compare-why { padding: 16px; }
+}
