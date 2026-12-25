@@ -3,15 +3,18 @@
 <head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Dashboard — Nova Dev Card</title>
-<link rel="stylesheet" href="/static/style.css?v=15"/>
+<link rel="stylesheet" href="/static/style.css?v=16"/>
 </head>
 <body>
 <header class="site-header">
   <a class="brand" href="/"><span class="logo-mark">N</span>Nova Dev Card</a>
-    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" onclick="toggleNav()">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" onclick="toggleNav()">
     <span></span><span></span><span></span>
   </button>
   <nav class="site-nav" id="siteNav">
+    <a href="/">Home</a>
+    <a href="/checkout.html">Upgrade</a>
+    <a href="/inquiry.html">Inquiry</a>
     <button class="btn btn-secondary" onclick="logout()">Log out</button>
   </nav>
 </header>
@@ -20,13 +23,24 @@
   <div id="loading" class="muted">Loading...</div>
   <div id="content" style="display:none">
 
+    <div id="expiredBanner" class="expired-banner" style="display:none">
+      <div class="expired-title">Your paid tier has expired</div>
+      <div id="expiredText" class="expired-text">Pay to continue enjoying your current tier.</div>
+      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn btn-primary" href="/checkout.html?plan=pro100">Renew Pro Monthly — KES 100/mo</a>
+        <a class="btn btn-secondary" href="/checkout.html?plan=plus50">Plus — KES 50/mo</a>
+        <a class="btn btn-secondary" href="/checkout.html?plan=pro700">Pro Yearly — KES 700/yr</a>
+      </div>
+    </div>
+
     <div class="card">
       <div class="profile-row">
         <img id="avatar" class="avatar" alt="avatar"/>
-        <div>
+        <div style="flex:1;min-width:0">
           <h2 id="uname" class="profile-name"></h2>
           <div class="muted" id="proStatus"></div>
         </div>
+        <span id="tierBadge" class="tag tag-blue">Free</span>
       </div>
     </div>
 
@@ -44,7 +58,7 @@
     </div>
 
     <div class="card">
-      <h3>Billing</h3>
+      <h3>Billing &amp; Tier</h3>
       <div id="proBox"></div>
       <div id="payHistory"></div>
       <p class="muted" style="margin-top:12px">Payment pending for more than 30 minutes? <a href="/inquiry.html">Send an inquiry on WhatsApp</a>.</p>
@@ -52,7 +66,6 @@
 
   </div>
 </div>
-
 
 <footer class="site-footer" id="nova-footer">
   <div>&copy; <span class="nova-year">2026</span> Nova Dev Card &mdash; Novanest Digital Company. All rights reserved.</div>
@@ -62,43 +75,75 @@
     <a href="/inquiry.html">Contact / Inquiry</a>
   </div>
 </footer>
-<script>
-  (function () {
-    var y = new Date().getFullYear();
-    document.querySelectorAll(".nova-year").forEach(function (el) {
-      el.textContent = y;
-    });
-  })();
-</script>
-
 
 <script>
 let me;
+let PLANS = {};
+
 async function load() {
   const r = await fetch("/api/me");
   if (r.status === 401) { location.href = "/auth/github/login"; return; }
   me = await r.json();
+  if (me.plans) PLANS = me.plans;
+
   document.getElementById("loading").style.display = "none";
   document.getElementById("content").style.display = "block";
   document.getElementById("avatar").src = me.avatar_url;
   document.getElementById("uname").textContent = "@" + me.github_username;
-  document.getElementById("proStatus").textContent = me.is_pro ? "Pro member" : "Free tier";
+
+  const tier = me.tier || "free";
+  const tierLabel = me.tier_label || "Free";
+  document.getElementById("tierBadge").textContent = tierLabel;
+  document.getElementById("tierBadge").className =
+    "tag " + (tier === "free" ? "tag-blue" : tier === "plus50" ? "tag-amber" : "tag-green");
+
+  const expires = me.pro_expires_at ? new Date(me.pro_expires_at).toLocaleString() : null;
+  document.getElementById("proStatus").textContent =
+    tier === "free" ? "Free tier" : `${tierLabel} • Expires: ${expires || "never"}`;
+
+  // Expired banner
+  if (me.expired || me.expired_now) {
+    const banner = document.getElementById("expiredBanner");
+    banner.style.display = "block";
+    if (me.expired_message) {
+      document.getElementById("expiredText").textContent = me.expired_message;
+    } else {
+      document.getElementById("expiredText").textContent =
+        "Your previous paid tier has expired and your account is back on Free tier. Pay to continue enjoying your current tier.";
+    }
+  }
+
   const url = `/api/card/${me.github_username}`;
   document.getElementById("cardImg").src = url + `?t=${Date.now()}`;
   document.getElementById("markdown").value = `![My GitHub Card](${location.origin}${url})`;
 
   const proBox = document.getElementById("proBox");
-  proBox.innerHTML = me.is_pro
-    ? `<p>You're Pro. Expires: ${me.pro_expires_at ? new Date(me.pro_expires_at).toLocaleDateString() : "never"}</p>`
-    : `<p class="muted">Upgrade to Pro to remove the watermark and unlock all themes.</p><a class="btn btn-primary" href="/checkout.html">Upgrade with PostBank — KES 700/year</a>`;
+  proBox.innerHTML = tier === "free"
+    ? `<p class="muted">Upgrade to remove the watermark, unlock Tokyo Night / Matrix themes, tagline and repo auto-update.</p>
+       <div style="display:flex;gap:10px;flex-wrap:wrap">
+         <a class="btn btn-secondary" href="/checkout.html?plan=plus50">Plus — KES 50/mo</a>
+         <a class="btn btn-primary" href="/checkout.html?plan=pro100">Pro Monthly — KES 100/mo</a>
+         <a class="btn btn-primary" href="/checkout.html?plan=pro700">Pro Yearly — KES 700/yr (SAVE 30%)</a>
+       </div>`
+    : `<p>You are on <b>${tierLabel}</b>. ${expires ? "Expires " + expires : ""}</p>
+       <div style="display:flex;gap:10px;flex-wrap:wrap">
+         <a class="btn btn-primary" href="/checkout.html?plan=${tier === 'plus50' ? 'plus50' : 'pro100'}">Renew / Extend</a>
+         <a class="btn btn-secondary" href="/checkout.html?plan=pro700">Switch to Pro Yearly — KES 700/yr</a>
+       </div>`;
 
   const pr = await fetch("/api/payments/me");
   const payments = await pr.json();
   if (payments.length) {
-    let html = "<table><tr><th>Date</th><th>Bank Ref</th><th>Amount</th><th>Status</th><th>Note</th></tr>";
+    let html = "<table><tr><th>Date</th><th>Plan</th><th>Bank Ref</th><th>Amount</th><th>Status</th><th>Note</th></tr>";
     for (const p of payments) {
-      const ref = p.reference || p.mpesa_code || "";
-      html += `<tr><td>${new Date(p.created_at).toLocaleDateString()}</td><td>${ref}</td><td>KES ${p.amount_kes}</td><td><span class="badge badge-${p.status}">${p.status}</span></td><td>${p.admin_note||""}</td></tr>`;
+      html += `<tr>
+        <td>${new Date(p.created_at).toLocaleDateString()}</td>
+        <td>${p.plan_name || p.plan || ""}</td>
+        <td>${p.reference || p.mpesa_code || ""}</td>
+        <td>KES ${p.amount_kes}</td>
+        <td><span class="badge badge-${p.status}">${p.status}</span></td>
+        <td>${p.admin_note || ""}</td>
+      </tr>`;
     }
     html += "</table>";
     document.getElementById("payHistory").innerHTML = html;
@@ -106,11 +151,13 @@ async function load() {
     document.getElementById("payHistory").innerHTML = '<p class="muted">No payments yet.</p>';
   }
 }
+
 function copyMarkdown(btn) {
   navigator.clipboard.writeText(document.getElementById("markdown").value);
   btn.textContent = "Copied!";
   setTimeout(() => btn.textContent = "Copy Markdown", 1500);
 }
+
 async function installToGitHub(btn) {
   btn.disabled = true;
   btn.textContent = "Installing...";
@@ -125,11 +172,12 @@ async function installToGitHub(btn) {
     msg.textContent = j.message;
     btn.textContent = "Installed";
   } else {
-    msg.textContent = "Error: " + (await r.text());
+    msg.textContent = await r.text();
     btn.disabled = false;
     btn.textContent = "Install Auto-Update to My GitHub";
   }
 }
+
 async function logout() {
   await fetch("/auth/logout", {method:"POST"});
   location.href = "/";

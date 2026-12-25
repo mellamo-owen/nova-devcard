@@ -13,8 +13,13 @@ class User(Base):
     avatar_url = Column(String)
     email = Column(String)
     github_token = Column(Text, nullable=True)
+
     is_pro = Column(Boolean, default=False)
+    tier = Column(String, default="free")  # free | plus50 | pro100 | pro700
     pro_expires_at = Column(DateTime, nullable=True)
+    last_expired_tier = Column(String, nullable=True)
+    expired_at = Column(DateTime, nullable=True)
+
     profile_repo_ready = Column(Boolean, default=False)
     last_synced_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, server_default=func.now())
@@ -26,6 +31,8 @@ class Payment(Base):
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey("users.id"), index=True)
     amount_kes = Column(Integer)
+    plan = Column(String, default="pro700")
+    duration_days = Column(Integer, default=365)
     mpesa_code = Column(String)
     screenshot_path = Column(String)
     status = Column(String, default="pending")

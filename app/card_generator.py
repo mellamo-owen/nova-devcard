@@ -1,6 +1,7 @@
 import io
 import requests
 from PIL import Image, ImageOps
+from app.tiers import tier_permissions
 
 THEMES = {
     "dark": {"bg": "#0d1117", "border": "#30363d", "title": "#58a6ff",
@@ -69,7 +70,7 @@ def _esc(s: str) -> str:
     return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 def generate_svg(username: str, theme_name="dark", ascii_mode=True, crop="face",
-                 tagline="", is_pro=False, token=None):
+                 tagline="", is_pro=False, token=None, tier=None):
     user, repos = fetch_github_data(username, token)
     if not user:
         return (
@@ -79,9 +80,12 @@ def generate_svg(username: str, theme_name="dark", ascii_mode=True, crop="face",
             f'User "{_esc(username)}" not found</text></svg>'
         )
 
-    if not is_pro and theme_name not in FREE_THEMES:
+    effective_tier = tier or ("pro700" if is_pro else "free")
+    perms = tier_permissions(effective_tier)
+    if theme_name not in perms["themes"]:
         theme_name = "dark"
     theme = THEMES.get(theme_name, THEMES["dark"])
+    show_watermark = perms["watermark"] and not is_pro
 
     stars = 0
     langs = {}
@@ -95,7 +99,8 @@ def generate_svg(username: str, theme_name="dark", ascii_mode=True, crop="face",
     top_langs = ", ".join([k for k, _ in sorted(langs.items(), key=lambda x: -x[1])[:4]]) or "Python"
 
     ascii_lines = image_to_ascii(username, crop) if ascii_mode else []
-    bio = (tagline or user.get("bio") or "Developer").splitlines()[0][:52]
+    effective_tagline = tagline if perms["tagline"] else ""
+    bio = (effective_tagline or user.get("bio") or "Developer").splitlines()[0][:52]
 
     stats_lines = [
         ("", f"{username}@github", "title"),
@@ -112,7 +117,7 @@ def generate_svg(username: str, theme_name="dark", ascii_mode=True, crop="face",
 
     line_count = max(len(ascii_lines), len(stats_lines))
     line_h = 18
-    footer_h = 0 if is_pro else 26
+    footer_h = 26 if show_watermark else 0
     svg_h = line_count * line_h + 60 + footer_h
     svg_w = 920 if ascii_mode else 560
     right_x = 450 if ascii_mode else 30
@@ -157,7 +162,7 @@ def generate_svg(username: str, theme_name="dark", ascii_mode=True, crop="face",
             parts.append(f'<text x="{right_x}" y="{y}" fill="{theme["label"]}">{_esc(label)}</text>')
             parts.append(f'<text x="{right_x + 95}" y="{y}" fill="{theme["text"]}"> {_esc(val)}</text>')
 
-    if not is_pro:
+    if show_watermark:
         fy = svg_h - 12
         parts.append(
             f'<text x="{svg_w - 230}" y="{fy}" fill="{theme["accent"]}" font-size="11">'

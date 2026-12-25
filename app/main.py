@@ -5,7 +5,7 @@ from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from app.database import engine, Base
+from app.database import engine, Base, ensure_schema
 from app.config import settings
 from app.auth import router as auth_router
 from app.routers import cards, users, payments, admin
@@ -15,6 +15,7 @@ STATIC_DIR = BASE_DIR / "static"
 
 try:
     Base.metadata.create_all(bind=engine)
+ensure_schema()
 except Exception as e:
     print("DB init warning:", e)
 

@@ -1263,3 +1263,74 @@ body.admin-page::before { display: none !important; }
   .analytics-grid { grid-template-columns: 1fr; }
   .donut-wrap { justify-content: center; }
 }
+
+/* ===== 4-tier pricing + comparison ===== */
+.pricing.pricing-4 {
+  grid-template-columns: repeat(4, minmax(220px, 1fr));
+  max-width: 1180px;
+}
+.pricing.pricing-4 .glass-price-card {
+  padding: 24px 18px 22px;
+}
+.pricing.pricing-4 .glass-price-big { font-size: 46px; }
+.pricing.pricing-4 .glass-tier { font-size: 13.5px; }
+
+.glass-price-wrap.plus-tier {
+  background: linear-gradient(145deg, rgba(210,153,34,.55), rgba(245,158,11,.25) 45%, rgba(15,23,42,.2) 70%, rgba(210,153,34,.4));
+  box-shadow: 0 0 55px rgba(210,153,34,.14), 0 24px 60px rgba(0,0,0,.65);
+}
+.glass-price-wrap.plus-tier .glass-price-card {
+  background:
+    radial-gradient(240px 160px at 0% 0%, rgba(210,153,34,.18), transparent 65%),
+    linear-gradient(180deg, #141006, #080b12);
+}
+.glass-cta.plus-cta {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #140d02;
+}
+.glass-cta.plus-cta:hover { filter: brightness(1.08); }
+
+.glass-price-wrap.yearly-tier {
+  box-shadow: 0 0 70px rgba(65,105,225,.24), 0 24px 60px rgba(0,0,0,.7);
+}
+
+.compare-wrap.compare-wrap-4 {
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 1180px;
+}
+.compare-card.plus::after { border-color: rgba(210,153,34,.5); }
+.compare-card.plus {
+  background:
+    radial-gradient(220px 140px at 0% 0%, rgba(210,153,34,.16), transparent 65%),
+    linear-gradient(180deg, #110e08, #05090d);
+}
+.compare-tier.plus {
+  background: rgba(210,153,34,.16);
+  color: #e3b341;
+  border: 1px solid rgba(210,153,34,.35);
+}
+
+.expired-banner {
+  background: linear-gradient(135deg, rgba(255,123,114,.12), rgba(65,105,225,.12));
+  border: 1px solid rgba(255,123,114,.45);
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 18px;
+}
+.expired-title {
+  font-weight: 800;
+  color: #ff8b83;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+.expired-text { color: #e6edf3; font-size: 13.5px; }
+
+@media (max-width: 1020px) {
+  .pricing.pricing-4 { grid-template-columns: repeat(2, 1fr); }
+  .compare-wrap.compare-wrap-4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .pricing.pricing-4 { grid-template-columns: 1fr; }
+  .compare-wrap.compare-wrap-4 { grid-template-columns: 1fr; }
+  .pricing.pricing-4 .glass-price-big { font-size: 52px; }
+}

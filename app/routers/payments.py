@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import User, Payment
 from app.auth import require_user
-from app.config import settings
+from app.config import settings, PLANS
 from app.notify import send_whatsapp_notification
 
 router = APIRouter()
@@ -21,6 +21,7 @@ def public_config():
         "pro_price_kes": settings.PRO_PRICE_KES,
         "whatsapp": settings.WHATSAPP_NUMBER,
         "whatsapp_display": settings.WHATSAPP_DISPLAY,
+        "plans": PLANS,
     }
 
 
@@ -28,12 +29,18 @@ def public_config():
 async def submit_payment(
     background_tasks: BackgroundTasks,
     reference: str = Form(...),
+    plan: str = Form("pro100"),
     screenshot: UploadFile = File(...),
     user: User = Depends(require_user),
     db: Session = Depends(get_db),
 ):
     if not screenshot.content_type or not screenshot.content_type.startswith("image/"):
         raise HTTPException(400, "Receipt must be an image")
+
+    plan_key = (plan or "pro100").strip()
+    if plan_key not in PLANS or plan_key == "free":
+        raise HTTPException(400, "Choose a valid paid plan (plus50, pro100, pro700)")
+    plan_cfg = PLANS[plan_key]
 
     ref = reference.strip().upper()
     if len(ref) < 4:
@@ -61,7 +68,9 @@ async def submit_payment(
 
     payment = Payment(
         user_id=user.id,
-        amount_kes=settings.PRO_PRICE_KES,
+        amount_kes=plan_cfg["price_kes"],
+        plan=plan_key,
+        duration_days=plan_cfg["days"],
         mpesa_code=ref,
         screenshot_path=public_url,
         status="pending",
@@ -72,8 +81,8 @@ async def submit_payment(
     alert = (
         "Nova Dev Card - new payment slip\n"
         f"User: @{user.github_username}\n"
+        f"Plan: {plan_cfg['name']} (KES {plan_cfg['price_kes']} / {plan_cfg['period']})\n"
         f"Reference: {ref}\n"
-        f"Amount: KES {settings.PRO_PRICE_KES}\n"
         f"Review: {settings.BASE_URL}/admin/login"
     )
     background_tasks.add_task(send_whatsapp_notification, alert)
@@ -84,14 +93,17 @@ async def submit_payment(
 @router.get("/api/payments/me")
 def my_payments(user: User = Depends(require_user), db: Session = Depends(get_db)):
     rows = db.query(Payment).filter(Payment.user_id == user.id).order_by(Payment.created_at.desc()).all()
-    return [
-        {
+    out = []
+    for p in rows:
+        plan_cfg = PLANS.get(p.plan or "pro700", PLANS["pro700"])
+        out.append({
             "id": p.id,
             "amount_kes": p.amount_kes,
             "reference": p.mpesa_code,
+            "plan": p.plan or "pro700",
+            "plan_name": plan_cfg["name"],
             "status": p.status,
             "admin_note": p.admin_note,
             "created_at": p.created_at,
-        }
-        for p in rows
-    ]
+        })
+    return out

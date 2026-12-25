@@ -6,19 +6,38 @@ from app.models import User
 from app.auth import require_user
 from app.security import decrypt_token
 from app.github_installer import install_devcard
-from app.config import settings
+from app.config import settings, PLANS
+from app.tiers import resolve_user_tier, tier_label
 
 router = APIRouter()
 
+
 @router.get("/api/me")
-def me(user: User = Depends(require_user)):
+def me(user: User = Depends(require_user), db: Session = Depends(get_db)):
+    tier, expired_now, previous_tier = resolve_user_tier(user, db)
+    expired_message = None
+    if expired_now:
+        prev_name = PLANS.get(previous_tier, {}).get("name", "Paid tier")
+        expired_message = (
+            f"Your {prev_name} has expired and your account is back on Free tier. "
+            "Pay to continue enjoying your current tier."
+        )
+
     return {
         "github_username": user.github_username,
         "name": user.name,
         "avatar_url": user.avatar_url,
-        "is_pro": user.is_pro,
+        "is_pro": tier != "free",
+        "tier": tier,
+        "tier_label": tier_label(tier),
         "pro_expires_at": user.pro_expires_at,
+        "expired": bool(expired_now or user.expired_at and tier == "free"),
+        "expired_now": bool(expired_now),
+        "expired_message": expired_message,
+        "last_expired_tier": user.last_expired_tier,
+        "plans": PLANS,
     }
+
 
 @router.post("/api/install")
 def install_card(
@@ -26,6 +45,13 @@ def install_card(
     user: User = Depends(require_user),
     db: Session = Depends(get_db),
 ):
+    tier, _, _ = resolve_user_tier(user, db)
+    if tier not in ("pro100", "pro700"):
+        raise HTTPException(
+            403,
+            "Auto-update installation is available on Pro Monthly (KES 100/mo) and Pro Yearly (KES 700/yr)."
+        )
+
     token = decrypt_token(user.github_token)
     if not token:
         raise HTTPException(400, "GitHub token missing. Sign in with GitHub again.")

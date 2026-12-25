@@ -2,27 +2,34 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Upgrade to Pro — Nova Dev Card</title>
-<link rel="stylesheet" href="/static/style.css?v=15"/>
+<title>Upgrade — Nova Dev Card</title>
+<link rel="stylesheet" href="/static/style.css?v=16"/>
 </head>
 <body>
 <header class="site-header">
   <a class="brand" href="/"><span class="logo-mark">N</span>Nova Dev Card</a>
-    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" onclick="toggleNav()">
-    <span></span><span></span><span></span>
-  </button>
-  <nav class="site-nav" id="siteNav"><a href="/dashboard.html">Dashboard</a></nav>
+  <nav class="site-nav" id="siteNav">
+    <a href="/">Home</a>
+    <a href="/dashboard.html">Dashboard</a>
+  </nav>
 </header>
 
-<div class="container" style="max-width:620px">
-  <div class="glass-price-wrap" style="max-width:560px">
+<div class="container" style="max-width:680px">
+  <div class="glass-price-wrap" style="max-width:620px">
     <div class="glass-price-card" style="text-align:left;padding:26px">
       <div class="glass-tier" style="justify-content:flex-start;margin-bottom:16px">
-        <span>Pro</span>
-        <span class="glass-pill">KES 700 / year</span>
+        <span>Choose Your Plan</span>
+        <span class="glass-pill" id="planBadge">PRO MONTHLY</span>
       </div>
 
-      <p class="muted" style="margin:0 0 14px">Bank deposit or bank transfer only.</p>
+      <label>Selected Tier</label>
+      <select id="planSelect" onchange="onPlanChange()">
+        <option value="plus50">Plus Monthly — KES 50 / month</option>
+        <option value="pro100" selected>Pro Monthly — KES 100 / month</option>
+        <option value="pro700">Pro Yearly — KES 700 / year (SAVE 30%)</option>
+      </select>
+
+      <p class="muted" style="margin:12px 0 14px" id="planDesc">Full power: Matrix theme, face crop control and daily auto-updates to your repo.</p>
 
       <div class="detail-grid">
         <div class="detail-row"><span class="k">Bank</span><span class="v" id="bank_name">PostBank</span></div>
@@ -34,17 +41,19 @@
             <button class="copy-btn" onclick="copyText('account_number', this)">Copy</button>
           </span>
         </div>
-        <div class="detail-row"><span class="k">Amount</span><span class="v" id="price2">KES 700</span></div>
+        <div class="detail-row"><span class="k">Amount</span><span class="v" id="price2">KES 100</span></div>
+        <div class="detail-row"><span class="k">Access Duration</span><span class="v" id="durationLbl">30 days</span></div>
       </div>
 
       <ol class="steps">
-        <li>Deposit or transfer the amount to the account above.</li>
+        <li>Deposit or transfer the exact amount to the account above.</li>
         <li>Keep your bank slip or transfer receipt.</li>
         <li>Enter the transaction reference and upload a screenshot below.</li>
-        <li>Admin verifies and activates Pro.</li>
+        <li>Admin verifies and activates your chosen tier.</li>
       </ol>
 
       <form id="payForm">
+        <input type="hidden" name="plan" id="planInput" value="pro100"/>
         <label>Bank Transaction Reference / Slip Number</label>
         <input name="reference" placeholder="e.g. BANK-REF-12345" required/>
         <br/><br/>
@@ -59,55 +68,12 @@
       <div class="muted" style="margin-top:18px;border-top:1px solid rgba(255,255,255,.08);padding-top:14px;line-height:1.6">
         <b>Not approved after 30 minutes?</b><br/>
         WhatsApp <a id="waLink" href="#" target="_blank" rel="noopener" style="color:#7cc4ff;font-weight:600">0723510672</a>
-        with your transaction reference. Or use the
-        <a href="/inquiry.html">inquiry page</a>.
+        with your transaction reference. Or use the <a href="/inquiry.html">inquiry page</a>.
       </div>
     </div>
   </div>
 </div>
 
-<script>
-let WA = "254723510672";
-
-function copyText(id, btn) {
-  navigator.clipboard.writeText(document.getElementById(id).textContent);
-  btn.textContent = "Copied";
-  setTimeout(() => btn.textContent = "Copy", 1500);
-}
-
-(async () => {
-  const r = await fetch("/api/config");
-  if (r.ok) {
-    const c = await r.json();
-    if (c.whatsapp) WA = c.whatsapp;
-    document.getElementById("price2").textContent = `KES ${c.pro_price_kes}`;
-    document.getElementById("bank_name").textContent = c.bank_name;
-    document.getElementById("account_name").textContent = c.account_name;
-    document.getElementById("account_number").textContent = c.account_number;
-    const disp = c.whatsapp_display || "0723510672";
-    const wa = document.getElementById("waLink");
-    wa.textContent = disp;
-    wa.href = `https://wa.me/${WA}?text=${encodeURIComponent("Hi, my Nova Dev Card Pro deposit is still pending after 30 minutes. Reference: ")}`;
-  }
-})();
-
-document.getElementById("payForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const formData = new FormData(e.target);
-  const ref = (formData.get("reference") || "").toString().trim();
-  const r = await fetch("/api/payments", {method:"POST", body: formData});
-  const msg = document.getElementById("msg");
-  if (r.ok) {
-    const j = await r.json();
-    msg.innerHTML = `Submitted. ${j.message}<br/><span style="color:#9fb2d6">Reference: <b>${ref}</b></span>`;
-    const wa = document.getElementById("waLink");
-    wa.href = `https://wa.me/${WA}?text=${encodeURIComponent("Hi, my Nova Dev Card Pro deposit is still pending after 30 minutes. Reference: " + ref)}`;
-    e.target.reset();
-  } else {
-    msg.textContent = "Error: " + (await r.text());
-  }
-});
-</script>
 <footer class="site-footer" id="nova-footer">
   <div>&copy; <span class="nova-year">2026</span> Nova Dev Card &mdash; Novanest Digital Company. All rights reserved.</div>
   <div style="margin-top:6px">
@@ -116,15 +82,77 @@ document.getElementById("payForm").addEventListener("submit", async (e) => {
     <a href="/inquiry.html">Contact / Inquiry</a>
   </div>
 </footer>
-<script>
-  (function () {
-    var y = new Date().getFullYear();
-    document.querySelectorAll(".nova-year").forEach(function (el) {
-      el.textContent = y;
-    });
-  })();
-</script>
 
+<script>
+let WA = "254723510672";
+let PLANS = {
+  plus50: { name: "Plus Monthly", price_kes: 50, days: 30, period: "per month", badge: "MONTHLY", desc: "Clean card without watermark, Tokyo Night theme and a custom tagline." },
+  pro100: { name: "Pro Monthly", price_kes: 100, days: 30, period: "per month", badge: "PRO MONTHLY", desc: "Full power: Matrix theme, face crop control and daily auto-updates to your repo." },
+  pro700: { name: "Pro Yearly", price_kes: 700, days: 365, period: "per year", badge: "SAVE 30%", desc: "Serious profile card for serious developers. Best value, billed once a year." }
+};
+
+function copyText(id, btn) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent);
+  btn.textContent = "Copied";
+  setTimeout(() => btn.textContent = "Copy", 1500);
+}
+
+function onPlanChange() {
+  const key = document.getElementById("planSelect").value;
+  const p = PLANS[key];
+  if (!p) return;
+  document.getElementById("planInput").value = key;
+  document.getElementById("planBadge").textContent = p.badge;
+  document.getElementById("planDesc").textContent = p.desc;
+  document.getElementById("price2").textContent = `KES ${p.price_kes}`;
+  document.getElementById("durationLbl").textContent = `${p.days} days`;
+  const wa = document.getElementById("waLink");
+  const ref = document.querySelector('input[name="reference"]').value.trim();
+  wa.href = `https://wa.me/${WA}?text=${encodeURIComponent("Hi, my Nova Dev Card payment is pending after 30 minutes. Plan: " + p.name + " Ref: " + ref)}`;
+}
+
+(async () => {
+  const r = await fetch("/api/config");
+  if (r.ok) {
+    const c = await r.json();
+    if (c.whatsapp) WA = c.whatsapp;
+    if (c.plans) PLANS = c.plans;
+    document.getElementById("bank_name").textContent = c.bank_name;
+    document.getElementById("account_name").textContent = c.account_name;
+    document.getElementById("account_number").textContent = c.account_number;
+    const disp = c.whatsapp_display || "0723510672";
+    const wa = document.getElementById("waLink");
+    wa.textContent = disp;
+    wa.href = `https://wa.me/${WA}`;
+  }
+  const qs = new URLSearchParams(location.search);
+  const qplan = qs.get("plan");
+  if (qplan && PLANS[qplan]) {
+    document.getElementById("planSelect").value = qplan;
+  }
+  onPlanChange();
+})();
+
+document.getElementById("payForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const formData = new FormData(e.target);
+  const plan = formData.get("plan") || "pro100";
+  const ref = (formData.get("reference") || "").toString().trim();
+  const r = await fetch("/api/payments", {method:"POST", body: formData});
+  const msg = document.getElementById("msg");
+  if (r.ok) {
+    const j = await r.json();
+    const p = PLANS[plan];
+    msg.innerHTML = `Submitted. ${j.message}<br/><span style="color:#9fb2d6">Plan: <b>${p ? p.name : plan}</b> &mdash; Reference: <b>${ref}</b></span>`;
+    const wa = document.getElementById("waLink");
+    wa.href = `https://wa.me/${WA}?text=${encodeURIComponent("Hi, my Nova Dev Card payment is pending after 30 minutes. Plan: " + (p ? p.name : plan) + " Ref: " + ref)}`;
+    e.target.reset();
+    onPlanChange();
+  } else {
+    msg.textContent = "Error: " + (await r.text());
+  }
+});
+</script>
 <script src="/static/nav.js?v=1"></script>
 </body>
 </html>

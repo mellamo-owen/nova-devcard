@@ -31,3 +31,75 @@ class Settings:
 
 
 settings = Settings()
+
+PLANS = {
+    "free": {
+        "key": "free",
+        "name": "Free",
+        "price_kes": 0,
+        "days": 0,
+        "period": "forever",
+        "badge": "STARTER",
+        "desc": "Everything you need to stand out on GitHub without spending a shilling.",
+        "features": [
+            "Neofetch ASCII card",
+            "Dark, Light & Nova Glass themes",
+            "Live GitHub stats preview",
+            "Small footer watermark",
+        ],
+        "cta": "Use free",
+    },
+    "plus50": {
+        "key": "plus50",
+        "name": "Plus Monthly",
+        "price_kes": 50,
+        "days": 30,
+        "period": "per month",
+        "badge": "MONTHLY",
+        "desc": "Clean card without watermark, Tokyo Night theme and a custom tagline.",
+        "features": [
+            "Everything in Free",
+            "No watermark",
+            "Tokyo Night theme",
+            "Custom tagline",
+            "Billed every 30 days",
+        ],
+        "cta": "Get Plus",
+    },
+    "pro100": {
+        "key": "pro100",
+        "name": "Pro Monthly",
+        "price_kes": 100,
+        "days": 30,
+        "period": "per month",
+        "badge": "PRO MONTHLY",
+        "desc": "Full power: Matrix theme, face crop control and daily auto-updates to your repo.",
+        "features": [
+            "Everything in Plus",
+            "Matrix theme",
+            "Face crop control (face / center / full)",
+            "One-click Auto-Update to GitHub repo",
+            "Priority admin approval",
+            "Billed every 30 days",
+        ],
+        "cta": "Get Pro Monthly",
+    },
+    "pro700": {
+        "key": "pro700",
+        "name": "Pro Yearly",
+        "price_kes": 700,
+        "days": 365,
+        "period": "per year",
+        "badge": "SAVE 30%",
+        "desc": "Serious profile card for serious developers. Best value, billed once a year.",
+        "features": [
+            "Everything in Pro Monthly",
+            "365 days uninterrupted Pro",
+            "Save 30% vs paying monthly",
+            "Priority admin approval",
+        ],
+        "cta": "Get Pro Yearly",
+    },
+}
+
+PLAN_ORDER = ["free", "plus50", "pro100", "pro700"]
