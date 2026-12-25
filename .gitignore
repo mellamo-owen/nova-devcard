@@ -18,3 +18,6 @@ uploads/*
 nohup.out
 .DS_Store
 static/bg_orig.jpg
+.vercel
+.env*
+.env.production
