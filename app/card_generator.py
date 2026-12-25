@@ -11,8 +11,17 @@ THEMES = {
                "ascii": "#00ff41", "label": "#00ff00", "text": "#00ff41", "accent": "#008f11"},
     "light": {"bg": "#ffffff", "border": "#d0d7de", "title": "#0969da",
               "ascii": "#1a7f37", "label": "#bc4c00", "text": "#24292f", "accent": "#8250df"},
+    "glass": {
+        "bg": "#060a17",
+        "border": "#1e315a",
+        "title": "#c8d6f5",
+        "ascii": "#7cc4ff",
+        "label": "#6f8bb8",
+        "text": "#e8eefc",
+        "accent": "#5b7fff",
+    },
 }
-FREE_THEMES = {"dark", "light"}
+FREE_THEMES = {"dark", "light", "glass"}
 
 def fetch_github_data(username: str, token: str = None):
     headers = {"User-Agent": username, "Accept": "application/vnd.github+json"}
@@ -108,9 +117,29 @@ def generate_svg(username: str, theme_name="dark", ascii_mode=True, crop="face",
     svg_w = 920 if ascii_mode else 560
     right_x = 450 if ascii_mode else 30
 
+    defs = (
+        '<defs>'
+        '<radialGradient id="glowTL" cx="0%" cy="0%" r="55%">'
+        '<stop offset="0%" stop-color="#22d3ee" stop-opacity="0.45"/>'
+        '<stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>'
+        '</radialGradient>'
+        '<radialGradient id="glowBR" cx="100%" cy="100%" r="55%">'
+        '<stop offset="0%" stop-color="#4169e1" stop-opacity="0.45"/>'
+        '<stop offset="100%" stop-color="#4169e1" stop-opacity="0"/>'
+        '</radialGradient>'
+        '</defs>'
+    ) if theme_name == "glass" else ""
+
+    glow_rects = (
+        '<rect width="100%" height="100%" rx="12" fill="url(#glowTL)"/>'
+        '<rect width="100%" height="100%" rx="12" fill="url(#glowBR)"/>'
+    ) if theme_name == "glass" else ""
+
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{svg_w}" height="{svg_h}" viewBox="0 0 {svg_w} {svg_h}">',
+        defs,
         f'<rect width="100%" height="100%" rx="12" fill="{theme["bg"]}" stroke="{theme["border"]}" stroke-width="1.5"/>',
+        glow_rects,
         '<style>text{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;white-space:pre;}</style>',
     ]
 

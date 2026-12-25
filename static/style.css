@@ -254,3 +254,223 @@ body {
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
+
+/* ===== Inspired Admin Dashboard (Image 1) ===== */
+.admin-shell {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+}
+.admin-sidebar {
+  background: #07090d;
+  border-right: 1px solid var(--border);
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.admin-sidebar .side-brand {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 800; font-size: 14px; letter-spacing: .04em;
+  padding: 6px 10px 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.admin-sidebar .side-brand span.badge-admin {
+  background: #1c2636; color: #c7d6ee;
+  font-size: 10.5px; padding: 3px 8px; border-radius: 6px; font-weight: 700;
+}
+.side-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 9px;
+  color: var(--muted); font-size: 13.5px; font-weight: 500;
+  cursor: pointer; border: 1px solid transparent;
+  background: transparent; width: 100%; text-align: left;
+  font-family: inherit;
+}
+.side-item:hover { color: var(--text); background: rgba(255,255,255,.03); }
+.side-item.active {
+  background: #f4f6fa; color: #07090d; font-weight: 700;
+}
+.side-item.danger { color: #ff7b72; }
+.side-spacer { flex: 1; }
+
+.admin-main {
+  padding: 24px 26px 60px;
+  max-width: 1180px;
+}
+.admin-topbar {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 12px; margin-bottom: 22px; flex-wrap: wrap;
+}
+.admin-topbar h1 { margin: 0 0 4px; font-size: 24px; letter-spacing: -.02em; }
+
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+  margin-bottom: 14px;
+}
+.kpi-card {
+  background: #0d1117;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.kpi-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.kpi-icon {
+  width: 36px; height: 36px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 700;
+}
+.kpi-icon.blue { background: rgba(65,105,225,.18); color: #7fa1ff; }
+.kpi-icon.green { background: rgba(16,185,129,.18); color: #34d399; }
+.kpi-icon.amber { background: rgba(210,153,34,.18); color: #e3b341; }
+.kpi-pill {
+  font-size: 11px; padding: 2px 7px; border-radius: 6px;
+  background: rgba(16,185,129,.12); color: #34d399; font-weight: 600;
+}
+.kpi-val { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.kpi-label { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+.kpi-sub { color: #5d6b7c; font-size: 11px; margin-top: 8px; border-top: 1px solid rgba(255,255,255,.04); padding-top: 8px; }
+
+.mini-strip {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+  margin-bottom: 22px;
+}
+.mini-card {
+  background: #0d1117; border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+}
+.mini-card .num { font-size: 20px; font-weight: 800; }
+.mini-card .lbl { color: var(--muted); font-size: 12px; }
+
+.admin-columns {
+  display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px;
+  align-items: start;
+}
+.panel {
+  background: #0d1117;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 18px;
+}
+.panel-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 14px;
+}
+.panel-head h3 { margin: 0; font-size: 15px; }
+
+.list-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 12px; border: 1px solid var(--border); border-radius: 10px;
+  background: #090d12; margin-bottom: 10px;
+}
+.list-row:last-child { margin-bottom: 0; }
+.list-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.list-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: #eef2f7; color: #07090d; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; flex: none; font-size: 14px;
+}
+.list-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.list-title { font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 230px; }
+.list-sub { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 230px; }
+.tag {
+  display: inline-block; padding: 2px 7px; border-radius: 5px;
+  font-size: 10.5px; font-weight: 700; margin-left: 6px;
+}
+.tag-blue { background: rgba(65,105,225,.2); color: #8fb0ff; }
+.tag-green { background: rgba(16,185,129,.2); color: #34d399; }
+.tag-amber { background: rgba(210,153,34,.2); color: #e3b341; }
+.tag-red { background: rgba(255,123,114,.18); color: #ff7b72; }
+
+.quick-action {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px; border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #090d12;
+  color: var(--text); font-size: 13px; font-weight: 600;
+  width: 100%; text-align: left; cursor: pointer;
+  margin-bottom: 10px; font-family: inherit;
+}
+.quick-action:hover { border-color: var(--emerald); }
+.quick-action small { display: block; color: var(--muted); font-weight: 400; font-size: 11.5px; }
+
+@media (max-width: 920px) {
+  .admin-shell { grid-template-columns: 1fr; }
+  .admin-sidebar { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 10px; }
+  .admin-sidebar .side-brand { border-bottom: none; padding: 0 10px 0 0; margin: 0; }
+  .side-spacer { display: none; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .mini-strip { grid-template-columns: 1fr; }
+  .admin-columns { grid-template-columns: 1fr; }
+}
+
+/* ===== Inspired Glass Pricing Card (Image 2) ===== */
+.glass-price-wrap {
+  max-width: 420px;
+  margin: 28px auto;
+  position: relative;
+  padding: 2px;
+  border-radius: 26px;
+  background: linear-gradient(145deg, rgba(34,211,238,.55), rgba(65,105,225,.35) 45%, rgba(15,23,42,.2) 70%, rgba(65,105,225,.55));
+  box-shadow: 0 0 70px rgba(56,189,248,.18), 0 24px 60px rgba(0,0,0,.65);
+}
+.glass-price-card {
+  position: relative;
+  border-radius: 24px;
+  background:
+    radial-gradient(260px 180px at 0% 0%, rgba(34,211,238,.28), transparent 65%),
+    radial-gradient(260px 200px at 100% 100%, rgba(65,105,225,.35), transparent 65%),
+    linear-gradient(180deg, #0a1022, #060913 65%, #080e1d);
+  padding: 30px 26px 26px;
+  text-align: center;
+  overflow: hidden;
+}
+.glass-price-card::after {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: 24px;
+  border: 1px solid rgba(255,255,255,.08);
+  pointer-events: none;
+}
+.glass-tier {
+  display: flex; justify-content: center; align-items: center; gap: 10px;
+  font-size: 15px; font-weight: 600; color: #dbe6ff; margin-bottom: 20px;
+}
+.glass-pill {
+  font-size: 11px; font-weight: 800; letter-spacing: .04em;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.18);
+  color: #eaf1ff;
+}
+.glass-currency { font-size: 26px; vertical-align: top; color: #9fb2d6; margin-right: 4px; font-weight: 600; }
+.glass-price-big {
+  font-size: 72px; font-weight: 800; line-height: 1;
+  letter-spacing: -.04em;
+  background: linear-gradient(180deg, #ffffff 15%, #9fb0cc 95%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+.glass-period {
+  font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase;
+  color: #b9c7e2; margin: 12px 0 22px; font-weight: 600;
+}
+.glass-copy {
+  color: #a9b8d3; font-size: 13.5px; line-height: 1.55; max-width: 280px; margin: 0 auto 26px;
+}
+.glass-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; max-width: 300px;
+  background: #f6f8fc; color: #060913;
+  font-weight: 700; font-size: 14.5px;
+  padding: 13px 20px; border-radius: 14px; border: none;
+  cursor: pointer; text-decoration: none;
+  box-shadow: 0 6px 24px rgba(255,255,255,.12);
+  transition: transform .15s ease, background .15s ease;
+}
+.glass-cta:hover { background: #ffffff; transform: translateY(-1px); text-decoration: none; }
+.glass-foot { color: #7e90ae; font-size: 12px; margin-top: 14px; }

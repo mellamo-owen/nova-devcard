@@ -1,15 +1,67 @@
 import os
 from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Body
-from fastapi.responses import RedirectResponse
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import User, Payment
 from app.auth import require_admin
-from app.config import settings
 
 router = APIRouter()
+
+@router.get("/api/admin/overview")
+def admin_overview(_: bool = Depends(require_admin), db: Session = Depends(get_db)):
+    users = db.query(User).order_by(User.created_at.desc()).all()
+    payments = db.query(Payment).order_by(Payment.created_at.desc()).all()
+
+    total_users = len(users)
+    pro_users = sum(1 for u in users if u.is_pro)
+    pending = [p for p in payments if p.status == "pending"]
+    approved = [p for p in payments if p.status == "approved"]
+    rejected = [p for p in payments if p.status == "rejected"]
+    revenue = sum(p.amount_kes or 0 for p in approved)
+
+    recent_users = [
+        {
+            "username": u.github_username,
+            "name": u.name or u.github_username,
+            "avatar_url": u.avatar_url,
+            "email": u.email or "",
+            "is_pro": bool(u.is_pro),
+            "created_at": u.created_at,
+        }
+        for u in users[:8]
+    ]
+
+    def serialize_payment(p, db):
+        u = db.get(User, p.user_id)
+        return {
+            "id": p.id,
+            "user": u.github_username if u else "?",
+            "amount_kes": p.amount_kes,
+            "mpesa_code": p.mpesa_code,
+            "status": p.status,
+            "screenshot_url": f"/api/admin/payments/{p.id}/screenshot",
+            "created_at": p.created_at,
+            "reviewed_at": p.reviewed_at,
+            "admin_note": p.admin_note,
+        }
+
+    return {
+        "stats": {
+            "total_users": total_users,
+            "pro_users": pro_users,
+            "free_users": total_users - pro_users,
+            "pending_count": len(pending),
+            "approved_count": len(approved),
+            "rejected_count": len(rejected),
+            "total_revenue_kes": revenue,
+            "total_payments": len(payments),
+        },
+        "recent_users": recent_users,
+        "pending_payments": [serialize_payment(p, db) for p in pending],
+        "all_payments": [serialize_payment(p, db) for p in payments[:25]],
+    }
 
 @router.get("/api/admin/payments")
 def admin_list(status: str | None = None, _: bool = Depends(require_admin), db: Session = Depends(get_db)):
