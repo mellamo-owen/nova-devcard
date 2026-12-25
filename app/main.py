@@ -13,12 +13,14 @@ from app.routers import cards, users, payments, admin
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
 
+# Initialize database tables and run safe schema migrations
 try:
     Base.metadata.create_all(bind=engine)
-ensure_schema()
+    ensure_schema()
 except Exception as e:
     print("DB init warning:", e)
 
+# IMPORTANT: Vercel requires this top-level variable to be named "app"
 app = FastAPI(title="Nova Dev Card")
 
 app.add_middleware(
@@ -37,28 +39,20 @@ app.include_router(admin.router)
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
+
 @app.get("/")
 def home():
     return FileResponse(str(STATIC_DIR / "index.html"))
+
 
 @app.get("/dashboard.html")
 def dashboard_page():
     return FileResponse(str(STATIC_DIR / "dashboard.html"))
 
+
 @app.get("/checkout.html")
 def checkout_page():
     return FileResponse(str(STATIC_DIR / "checkout.html"))
-
-@app.get("/admin")
-def admin_root():
-    return RedirectResponse("/admin/login")
-
-@app.get("/admin/login")
-def admin_login_page():
-    return FileResponse(
-        str(STATIC_DIR / "admin.html"),
-        headers={"X-Robots-Tag": "noindex, nofollow"},
-    )
 
 
 @app.get("/inquiry.html")
@@ -69,3 +63,16 @@ def inquiry_page():
 @app.get("/inquiry")
 def inquiry_redir():
     return RedirectResponse("/inquiry.html")
+
+
+@app.get("/admin")
+def admin_root():
+    return RedirectResponse("/admin/login")
+
+
+@app.get("/admin/login")
+def admin_login_page():
+    return FileResponse(
+        str(STATIC_DIR / "admin.html"),
+        headers={"X-Robots-Tag": "noindex, nofollow"},
+    )
