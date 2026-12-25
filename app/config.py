@@ -12,12 +12,12 @@ class Settings:
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-change-me")
     TOKEN_ENCRYPTION_KEY = os.getenv("TOKEN_ENCRYPTION_KEY", "")
     ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")
+    ADMIN_RECOVERY_KEY = os.getenv("ADMIN_RECOVERY_KEY", "nova-recovery-0723510672")
 
     BANK_NAME = os.getenv("BANK_NAME", "PostBank")
     BANK_ACCOUNT_NAME = os.getenv("BANK_ACCOUNT_NAME", "Mickowen Khaseke")
     BANK_ACCOUNT_NUMBER = os.getenv("BANK_ACCOUNT_NUMBER", "0025060062865")
 
-    # WhatsApp support + notifications
     WHATSAPP_NUMBER = os.getenv("WHATSAPP_NUMBER", "254723510672")
     WHATSAPP_DISPLAY = os.getenv("WHATSAPP_DISPLAY", "0723510672")
     PINGWA_API_KEY = os.getenv("PINGWA_API_KEY", "")

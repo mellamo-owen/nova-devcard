@@ -2,6 +2,7 @@ from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey, T
 from sqlalchemy.sql import func
 from app.database import Base
 
+
 class User(Base):
     __tablename__ = "users"
 
@@ -11,15 +12,11 @@ class User(Base):
     name = Column(String)
     avatar_url = Column(String)
     email = Column(String)
-
     github_token = Column(Text, nullable=True)
-
     is_pro = Column(Boolean, default=False)
     pro_expires_at = Column(DateTime, nullable=True)
-
     profile_repo_ready = Column(Boolean, default=False)
     last_synced_at = Column(DateTime, nullable=True)
-
     created_at = Column(DateTime, server_default=func.now())
 
 
@@ -35,3 +32,12 @@ class Payment(Base):
     admin_note = Column(Text, default="")
     created_at = Column(DateTime, server_default=func.now())
     reviewed_at = Column(DateTime, nullable=True)
+
+
+class AdminSetting(Base):
+    __tablename__ = "admin_settings"
+
+    id = Column(Integer, primary_key=True)
+    key = Column(String, unique=True, index=True, nullable=False)
+    value = Column(Text)
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())

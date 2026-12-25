@@ -9,6 +9,7 @@ from app.auth import require_admin
 
 router = APIRouter()
 
+
 @router.get("/api/admin/overview")
 def admin_overview(_: bool = Depends(require_admin), db: Session = Depends(get_db)):
     users = db.query(User).order_by(User.created_at.desc()).all()
@@ -16,10 +17,29 @@ def admin_overview(_: bool = Depends(require_admin), db: Session = Depends(get_d
 
     total_users = len(users)
     pro_users = sum(1 for u in users if u.is_pro)
+    free_users = total_users - pro_users
+
     pending = [p for p in payments if p.status == "pending"]
     approved = [p for p in payments if p.status == "approved"]
     rejected = [p for p in payments if p.status == "rejected"]
     revenue = sum(p.amount_kes or 0 for p in approved)
+
+    # Last 7 days revenue / payments
+    today = datetime.utcnow().date()
+    days = [today - timedelta(days=i) for i in range(6, -1, -1)]
+    daily = []
+    for d in days:
+        day_payments = [
+            p for p in payments
+            if p.created_at and getattr(p.created_at, "date", lambda: None)() == d
+        ]
+        rev = sum((p.amount_kes or 0) for p in day_payments if p.status == "approved")
+        daily.append({
+            "date": d.isoformat(),
+            "label": d.strftime("%a"),
+            "revenue": rev,
+            "count": len(day_payments),
+        })
 
     recent_users = [
         {
@@ -33,7 +53,7 @@ def admin_overview(_: bool = Depends(require_admin), db: Session = Depends(get_d
         for u in users[:8]
     ]
 
-    def serialize_payment(p, db):
+    def serialize_payment(p):
         u = db.get(User, p.user_id)
         return {
             "id": p.id,
@@ -51,17 +71,30 @@ def admin_overview(_: bool = Depends(require_admin), db: Session = Depends(get_d
         "stats": {
             "total_users": total_users,
             "pro_users": pro_users,
-            "free_users": total_users - pro_users,
+            "free_users": free_users,
             "pending_count": len(pending),
             "approved_count": len(approved),
             "rejected_count": len(rejected),
             "total_revenue_kes": revenue,
             "total_payments": len(payments),
         },
+        "charts": {
+            "daily": daily,
+            "status": {
+                "pending": len(pending),
+                "approved": len(approved),
+                "rejected": len(rejected),
+            },
+            "users": {
+                "pro": pro_users,
+                "free": free_users,
+            },
+        },
         "recent_users": recent_users,
-        "pending_payments": [serialize_payment(p, db) for p in pending],
-        "all_payments": [serialize_payment(p, db) for p in payments[:25]],
+        "pending_payments": [serialize_payment(p) for p in pending],
+        "all_payments": [serialize_payment(p) for p in payments[:25]],
     }
+
 
 @router.get("/api/admin/payments")
 def admin_list(status: str | None = None, _: bool = Depends(require_admin), db: Session = Depends(get_db)):
@@ -85,6 +118,7 @@ def admin_list(status: str | None = None, _: bool = Depends(require_admin), db: 
         })
     return out
 
+
 @router.get("/api/admin/payments/{pid}/screenshot")
 def admin_screenshot(pid: int, _: bool = Depends(require_admin), db: Session = Depends(get_db)):
     p = db.get(Payment, pid)
@@ -96,6 +130,7 @@ def admin_screenshot(pid: int, _: bool = Depends(require_admin), db: Session = D
     if not os.path.exists(path):
         raise HTTPException(404, "File missing")
     return FileResponse(path)
+
 
 @router.post("/api/admin/payments/{pid}/approve")
 def approve(pid: int, payload: dict = Body(default={}), _: bool = Depends(require_admin), db: Session = Depends(get_db)):
@@ -113,6 +148,7 @@ def approve(pid: int, payload: dict = Body(default={}), _: bool = Depends(requir
     db.commit()
     return {"ok": True}
 
+
 @router.post("/api/admin/payments/{pid}/reject")
 def reject(pid: int, payload: dict = Body(default={}), _: bool = Depends(require_admin), db: Session = Depends(get_db)):
     p = db.get(Payment, pid)
@@ -125,6 +161,7 @@ def reject(pid: int, payload: dict = Body(default={}), _: bool = Depends(require
     p.reviewed_at = datetime.utcnow()
     db.commit()
     return {"ok": True}
+
 
 @router.post("/api/admin/user/{username}/toggle-pro")
 def toggle_pro(username: str, payload: dict = Body(default={}), _: bool = Depends(require_admin), db: Session = Depends(get_db)):

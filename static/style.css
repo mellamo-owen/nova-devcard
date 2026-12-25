@@ -1179,3 +1179,87 @@ body.admin-page::before { display: none !important; }
   .mini-card { padding: 9px 8px; text-align: center; }
   .mini-lbl { font-size: 10px; }
 }
+
+/* ===== Analytics charts ===== */
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+.chart-panel { margin-bottom: 0; }
+.chart-box {
+  width: 100%;
+  overflow-x: auto;
+  padding-top: 4px;
+}
+.chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  min-width: 320px;
+}
+.donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.donut-box { width: 142px; flex: none; }
+.donut-svg { width: 100%; height: auto; display: block; }
+.donut-legend { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 140px; }
+.legend-row {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: #c7d0dc;
+}
+.legend-row b { margin-left: auto; color: #f0f6fc; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+.users-split {
+  border-top: 1px solid #151e2c;
+  padding-top: 14px;
+}
+.split-head {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 10px; font-size: 12.5px; color: #8b9bb1; margin-bottom: 9px;
+}
+.split-head b { color: #e6edf3; font-size: 12.5px; }
+.split-bar {
+  height: 10px; border-radius: 999px; overflow: hidden;
+  background: #111822; display: flex;
+}
+.split-pro { background: linear-gradient(90deg, #34d399, #10b981); height: 100%; }
+.split-free { background: linear-gradient(90deg, #5b7fff, #4169e1); height: 100%; }
+.split-labels {
+  display: flex; justify-content: space-between; margin-top: 7px;
+  font-size: 11.5px; font-weight: 600;
+}
+.pro-lbl { color: #34d399; }
+.free-lbl { color: #8fb0ff; }
+
+/* ===== Login tabs & reset ===== */
+.login-tabs {
+  display: flex; gap: 8px; margin-bottom: 20px;
+  background: #080c12; border: 1px solid #1a2433;
+  padding: 4px; border-radius: 10px;
+}
+.login-tab {
+  flex: 1; background: transparent; border: none;
+  color: #8b9bb1; font-weight: 600; font-size: 13px;
+  padding: 9px 10px; border-radius: 7px; cursor: pointer;
+  font-family: inherit;
+}
+.login-tab.active {
+  background: #f0f6fc; color: #06080c; font-weight: 700;
+}
+.admin-login-card code {
+  font-family: var(--mono);
+  background: rgba(255,255,255,.06);
+  padding: 2px 6px; border-radius: 5px; font-size: 11.5px;
+}
+
+@media (max-width: 900px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+  .donut-wrap { justify-content: center; }
+}
